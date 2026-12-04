@@ -20,17 +20,18 @@
    PICTURE: le finestre stesse e la barra in basso; il fuoco del controller è un alone ciano.
    COLOUR and TYPE: nero assoluto, vetro #0b0f17, testo bianco, ciano #5ee7ff per il fuoco, rosa #ff8fa3 come secondo accento. Outfit.
    LAYOUT: desktop a tutto schermo, icone a sinistra, finestre libere o agganciate, barra delle app in basso fino al bordo. */
-:root{color-scheme:dark;--bg:#000;--ink:#f3f5fa;--dim:#8b93a7;--line:#1e2535;--glass:#0b0f17;--glass2:#121826;--focus:#5ee7ff;--onacc:#00141a;--accink:var(--focus);--rose:#ff8fa3;--ok:#4ade80;--field:#05070c;--barbg:rgba(10,13,20,.92);--toastbg:#151b28;--warnbg:#2a1218;--shadow:rgba(0,0,0,.7);--gap:0px}
+:root{color-scheme:dark;--bg:#000;--ink:#f3f5fa;--dim:#8b93a7;--line:#1e2535;--glass:#0b0f17;--glass2:#121826;--focus:#5ee7ff;--onacc:#00141a;--accink:var(--focus);--rose:#ff8fa3;--ok:#4ade80;--field:#05070c;--barbg:rgba(10,13,20,.92);--toastbg:#151b28;--warnbg:#2a1218;--shadow:rgba(0,0,0,.7);--gap:0px;--off:0px}
 :root[data-ui=light]{color-scheme:light;--ink:#0d111a;--dim:#5b6475;--line:#d3d9e4;--glass:#f7f8fb;--glass2:#e8ecf3;--accink:color-mix(in srgb,var(--focus) 58%,#000);--rose:#c92a55;--ok:#16a34a;--field:#fff;--barbg:rgba(247,248,251,.9);--toastbg:#fff;--warnbg:#fde7ec;--shadow:rgba(20,30,50,.22)}
 :root{--sel:color-mix(in srgb,var(--focus) 16%,var(--glass2));--hover:color-mix(in srgb,var(--ink) 9%,transparent)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none !important}
 :focus,:focus-visible{outline:none}
 html,body{height:100%;margin:0}
+html{height:calc(100% + var(--gap,0px))}
 html{background:#000}
 body{background:var(--bg);color:var(--ink);font:16px/1.45 Outfit,system-ui,-apple-system,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}
 button,input,textarea{font:inherit;color:inherit}
-.desk{position:fixed;left:env(safe-area-inset-left);right:env(safe-area-inset-right);top:env(safe-area-inset-top);bottom:max(0px,calc(60px + env(safe-area-inset-bottom) - var(--gap)))}
+.desk{position:fixed;left:env(safe-area-inset-left);right:env(safe-area-inset-right);top:env(safe-area-inset-top);bottom:max(0px,calc(60px + env(safe-area-inset-bottom) - var(--off)))}
 .icons{position:absolute;left:14px;top:12px;bottom:12px;display:flex;flex-direction:column;flex-wrap:wrap;align-content:flex-start;gap:4px 8px}
 .dicon{width:88px;border:0;background:transparent;border-radius:16px;padding:10px 6px;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;font-size:14px;color:var(--ink)}
 .dicon .ic{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:var(--glass2);box-shadow:inset 0 0 0 1px var(--line)}
@@ -52,7 +53,7 @@ button,input,textarea{font:inherit;color:inherit}
 .wb{flex:1;position:relative;overflow:hidden;display:flex;flex-direction:column}
 .rs{position:absolute;right:0;bottom:0;width:22px;height:22px;cursor:nwse-resize;touch-action:none;background:linear-gradient(135deg,transparent 55%,var(--line) 55%,var(--line) 62%,transparent 62%,transparent 72%,var(--line) 72%,var(--line) 79%,transparent 79%)}
 /* taskbar: arriva fino al bordo inferiore, il safe area è padding interno */
-.bar{position:fixed;left:0;right:0;bottom:calc(-1 * var(--gap));height:calc(60px + env(safe-area-inset-bottom));padding:0 max(12px,env(safe-area-inset-right)) env(safe-area-inset-bottom) max(12px,env(safe-area-inset-left));display:flex;align-items:center;gap:8px;background:var(--barbg);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:0 -1px 0 var(--line)}
+.bar{position:fixed;left:0;right:0;bottom:calc(-1 * var(--off));height:calc(60px + env(safe-area-inset-bottom));padding:0 max(12px,env(safe-area-inset-right)) env(safe-area-inset-bottom) max(12px,env(safe-area-inset-left));display:flex;align-items:center;gap:8px;background:var(--barbg);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:0 -1px 0 var(--line)}
 .start{height:44px;padding:0 16px;border:0;border-radius:12px;background:var(--focus);color:var(--onacc);font-weight:700;cursor:pointer}
 .sbtn{height:44px;width:48px;border:0;border-radius:12px;background:var(--glass2);color:var(--accink);cursor:pointer;display:grid;place-items:center;flex:none}
 .sbtn svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round}
@@ -66,7 +67,7 @@ button,input,textarea{font:inherit;color:inherit}
 .pad.ok{background:var(--ok);box-shadow:0 0 10px var(--ok)}
 .clk{font-variant-numeric:tabular-nums;font-size:18px;white-space:nowrap}
 /* start menu */
-.menu{position:fixed;left:12px;bottom:calc(68px + env(safe-area-inset-bottom) - var(--gap));width:min(560px,calc(100vw - 24px));max-height:calc(100% - 80px - env(safe-area-inset-bottom) - env(safe-area-inset-top));overflow-y:auto;background:var(--glass);border-radius:18px;box-shadow:0 0 0 1px var(--line),0 30px 80px rgba(0,0,0,.8);padding:10px;display:none;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;z-index:99999}
+.menu{position:fixed;left:12px;bottom:calc(68px + env(safe-area-inset-bottom) - var(--off));width:min(560px,calc(100vw - 24px));max-height:calc(100% - 80px - env(safe-area-inset-bottom) - env(safe-area-inset-top));overflow-y:auto;background:var(--glass);border-radius:18px;box-shadow:0 0 0 1px var(--line),0 30px 80px rgba(0,0,0,.8);padding:10px;display:none;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;z-index:99999}
 .menu.on{display:grid}
 .menu h3,.menu .hints,.menu [data-act=closeall]{grid-column:1/-1}
 .menu h3{margin:6px 10px 4px;font-size:13px;color:var(--dim);font-weight:400}
@@ -183,7 +184,7 @@ textarea{resize:none;line-height:1.6}
 .sheet th{background:var(--glass2);color:var(--dim);font-weight:400;position:sticky;top:0}
 .vpg{font-variant-numeric:tabular-nums;white-space:nowrap}
 /* sfondo e barra a scomparsa */
-#wall{position:fixed;top:0;left:0;right:0;bottom:calc(-1 * var(--gap));background:#000;background-size:cover;background-position:center;pointer-events:none}
+#wall{position:fixed;top:0;left:0;right:0;bottom:calc(-1 * var(--off));background:#000;background-size:cover;background-position:center;pointer-events:none}
 #wall::after{content:'';position:absolute;inset:0;background:#000;opacity:var(--dim,0)}
 .dicon{color:#fff;text-shadow:0 1px 10px rgba(0,0,0,.7)}
 .hello{color:rgba(255,255,255,.75);text-shadow:0 1px 10px rgba(0,0,0,.7)}.hello b{color:#fff}
@@ -198,10 +199,10 @@ body:not(.kb) .f{box-shadow:none !important}
 .acc.on{box-shadow:0 0 0 3px var(--glass),0 0 0 6px var(--c)}
 .spane h4{margin:6px 0 0;font-size:14px;font-weight:500;color:var(--dim)}
 .bar{z-index:99990;transition:transform .22s ease}
-body.ah .desk{bottom:max(0px,calc(env(safe-area-inset-bottom) - var(--gap)))}
+body.ah .desk{bottom:max(0px,calc(env(safe-area-inset-bottom) - var(--off)))}
 body.ah .bar{transform:translateY(100%)}
 body.ah.bshow .bar{transform:none}
-.hot{position:fixed;left:0;right:0;bottom:calc(-1 * var(--gap));height:calc(16px + env(safe-area-inset-bottom));z-index:99989;display:none}
+.hot{position:fixed;left:0;right:0;bottom:calc(-1 * var(--off));height:calc(16px + env(safe-area-inset-bottom));z-index:99989;display:none}
 body.ah .hot{display:block}
 /* impostazioni */
 .spane{flex:1;overflow-y:auto;padding:4px 14px 16px;display:flex;flex-direction:column;gap:14px;min-height:0}
@@ -217,7 +218,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--focus);background:tr
 .opt{border:0;border-radius:14px;background:var(--glass2);padding:14px 16px;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:2px;min-height:72px}
 .opt small{color:var(--dim);font-size:13px}
 .opt.on{box-shadow:inset 0 0 0 2px var(--focus)}
-.toast{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom) - var(--gap));transform:translateX(-50%);background:var(--toastbg);padding:12px 20px;border-radius:14px;box-shadow:0 0 0 1px var(--line);opacity:0;transition:opacity .25s;pointer-events:none;max-width:80vw;text-align:center;z-index:100001}
+.toast{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom) - var(--off));transform:translateX(-50%);background:var(--toastbg);padding:12px 20px;border-radius:14px;box-shadow:0 0 0 1px var(--line);opacity:0;transition:opacity .25s;pointer-events:none;max-width:80vw;text-align:center;z-index:100001}
 .toast.on{opacity:1}
 @media (max-width:640px){.media,.notes{grid-template-columns:1fr}.plist,.nlist{max-height:30%;border-right:0;border-bottom:1px solid var(--line)}.hello{display:none}.pill .lb{display:none}.burl [data-b=reload],.burl [data-b=new]{display:none}.fopen{grid-template-columns:44px minmax(0,1fr)}.fopen small{grid-column:2}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -325,13 +326,22 @@ function applyLook(){
 try{mqDark.addEventListener('change',()=>prefs.theme==='auto'&&applyLook())}catch(e){}
 /* iOS in modalità app a volte accorcia l'area utile in verticale e lascia una fascia vuota in basso: la misuro e la copro */
 const probe=document.createElement('div');probe.style.cssText='position:fixed;top:0;left:0;width:1px;height:100%;visibility:hidden;pointer-events:none';document.body.appendChild(probe);
+/* In verticale, nell'app installata, iOS a volte rende l'area della pagina più corta dello schermo e non disegna nulla in fondo.
+   1) allungo la pagina della differenza (così iOS disegna fino al bordo), 2) misuro di nuovo e sposto barra e sfondo solo di quanto manca ancora. */
+let vpL={o:null,g:0};
+const isSA=()=>!!(navigator.standalone||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches);
 function fixVp(){
-  let gap=0;const sa=navigator.standalone||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches;
-  if(sa){const portrait=innerHeight>=innerWidth,full=portrait?Math.max(screen.width,screen.height):Math.min(screen.width,screen.height);
-    gap=Math.round(full-probe.clientHeight);if(gap<0||gap>140)gap=0}
-  document.documentElement.style.setProperty('--gap',gap+'px');
+  const R=document.documentElement;
+  if(!isSA()){R.style.setProperty('--gap','0px');R.style.setProperty('--off','0px');return}
+  const portrait=innerHeight>=innerWidth,o=portrait?'p':'l',full=portrait?Math.max(screen.width,screen.height):Math.min(screen.width,screen.height);
+  if(vpL.o!==o){vpL={o,g:0};R.style.setProperty('--gap','0px')}
+  let need=Math.round(full-probe.clientHeight);if(need<0||need>140)need=0;
+  if(need>0&&need>vpL.g){vpL.g=need;R.style.setProperty('--gap',need+'px')}
+  requestAnimationFrame(()=>{let off=Math.round(full-probe.clientHeight);if(off<0||off>140)off=0;
+    if(portrait)off+=store.get('barNudge',0);R.style.setProperty('--off',off+'px');try{scrollTo(0,0)}catch(e){}});
 }
-fixVp();[100,500,1500].forEach(t=>setTimeout(fixVp,t));addEventListener('resize',()=>{fixVp();setTimeout(fixVp,300)});addEventListener('orientationchange',()=>setTimeout(fixVp,350));
+fixVp();[100,400,1000,2000].forEach(t=>setTimeout(fixVp,t));addEventListener('resize',()=>{fixVp();setTimeout(fixVp,300)});addEventListener('orientationchange',()=>setTimeout(fixVp,400));
+addEventListener('scroll',()=>{if(scrollY)scrollTo(0,0)});
 function wallCss(id){if(id==='foto'){const d=store.get('wallImg',null);return d?`url("${d}")`:'#000'}return(WALLS.find(x=>x.id===id)||WALLS[0]).v}
 function applyWall(){const w=$('#wall');const W=WALLS.find(x=>x.id===prefs.wall);document.body.classList.toggle('lightwall',!!(W&&W.light));w.style.background=wallCss(prefs.wall);w.style.backgroundSize='cover';w.style.backgroundPosition='center';w.style.setProperty('--dim',prefs.dim/100)}
 async function setWallFile(f){
@@ -1028,8 +1038,12 @@ function makeSettings(body){
   <div class="spane" data-p="bar" hidden><div class="opts">
    <button class="opt" data-nav data-ah="0"><b>Sempre visibile</b><small>La barra resta fissa in basso</small></button>
    <button class="opt" data-nav data-ah="1"><b>A scomparsa</b><small>Si nasconde e le finestre prendono tutto lo schermo</small></button></div>
+   <label class="rng"><span>Posizione della barra in verticale <b class="nv"></b></span><input type="range" class="nudge" min="-60" max="60" step="2" data-nav aria-label="Posizione della barra in verticale"></label>
+   <p class="muted" style="margin:0;font-size:13px;max-width:600px">Solo se, con l'iPhone in verticale, la barra resta tagliata o lascia una fascia vuota sotto: sposta finché tocca il bordo. GlassDesk lo corregge già da solo, questo è un ritocco a mano.</p>
    <p class="muted" style="margin:0;font-size:14px;max-width:600px">Con la barra a scomparsa la fai apparire toccando il bordo in basso, portandoci il cursore, o con Start e Select sul controller. Si rinasconde da sola dopo qualche secondo.</p></div>`;
-  const sws=$('.sws',body),rng=$('input[type=range]',body),dv=$('.dv',body);
+  const sws=$('.sws',body),rng=$('input[type=range]:not(.nudge)',body),dv=$('.dv',body),nd=$('.nudge',body),nv=$('.nv',body);
+  const showN=()=>{const v=store.get('barNudge',0);nd.value=v;nv.textContent=(v>0?'+':'')+v+' px'};showN();
+  nd.addEventListener('input',()=>{store.set('barNudge',+nd.value);showN();fixVp()});
   function render(){
     const list=[...WALLS];if(store.get('wallImg',null))list.push({id:'foto',n:'La tua foto'});
     sws.innerHTML='';list.forEach(w=>{const b=h(`<button class="sw${prefs.wall===w.id?' on':''}" data-nav><i></i><span></span></button>`);$('i',b).style.background=wallCss(w.id);$('i',b).style.backgroundSize='cover';$('i',b).style.backgroundPosition='center';$('span',b).textContent=w.n;
@@ -1049,7 +1063,7 @@ function makeSettings(body){
     const ck=e.target.closest('[data-ck]');if(ck){prefs.clock=ck.dataset.ck;store.set('clock',prefs.clock);applyLook();render()}
     const a=e.target.closest('[data-ah]');if(a){prefs.autohide=a.dataset.ah==='1';store.set('autohide',prefs.autohide);applyBar();render();toast(prefs.autohide?'Barra a scomparsa: tocca il bordo in basso':'Barra sempre visibile')}});
   render();
-  return{onKey(k,f){if(f===rng&&(k==='left'||k==='right')){rng.value=+rng.value+(k==='right'?5:-5);rng.dispatchEvent(new Event('input'));return true}return false}};
+  return{onKey(k,f){if((f===rng||f===nd)&&(k==='left'||k==='right')){const st=f===rng?5:2;f.value=+f.value+(k==='right'?st:-st);f.dispatchEvent(new Event('input'));return true}return false}};
 }
 
 /* ================= registry & boot ================= */
