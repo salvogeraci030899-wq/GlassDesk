@@ -312,7 +312,7 @@ const WALLS=[
  {id:'sabbia',n:'Sabbia (chiaro)',light:1,v:'linear-gradient(170deg,#faf3e6 0%,#efe0c6 60%,#e6cfa8 100%)'},
  {id:'stelle',n:'Stelle',v:'radial-gradient(1.5px 1.5px at 20% 30%,#fff,transparent),radial-gradient(1px 1px at 70% 20%,#cfe,transparent),radial-gradient(1.5px 1.5px at 40% 70%,#fff,transparent),radial-gradient(1px 1px at 85% 60%,#fdd,transparent),radial-gradient(1px 1px at 10% 85%,#fff,transparent),radial-gradient(1.5px 1.5px at 60% 45%,#def,transparent),radial-gradient(60% 50% at 75% 30%,rgba(60,80,160,.25),transparent),#01020a'}
 ];
-const prefs={wall:store.get('wall','nero'),dim:store.get('wallDim',0),autohide:store.get('autohide',false),theme:store.get('theme','dark'),accent:store.get('accent','#5ee7ff'),clock:store.get('clock','bottom')};
+const prefs={wall:store.get('wall','nero'),dim:store.get('wallDim',0),ahMode:store.get('ahMode',store.get('autohide',false)?'on':'land'),autohide:false,theme:store.get('theme','dark'),accent:store.get('accent','#5ee7ff'),clock:store.get('clock','bottom')};
 const ACCENTS=[{n:'Ciano',c:'#5ee7ff'},{n:'Blu',c:'#60a5fa'},{n:'Viola',c:'#a78bfa'},{n:'Rosa',c:'#ff8fa3'},{n:'Rosso',c:'#f87171'},{n:'Arancio',c:'#fb923c'},{n:'Giallo',c:'#facc15'},{n:'Verde',c:'#4ade80'},{n:'Menta',c:'#2dd4bf'},{n:'Bianco',c:'#e5e7eb'}];
 const mqDark=matchMedia('(prefers-color-scheme: dark)');
 function applyLook(){
@@ -352,11 +352,17 @@ async function setWallFile(f){
     URL.revokeObjectURL(url);toast('Foto troppo grande da salvare');return false}
   catch(e){toast('Non riesco a leggere questa foto');return false}}
 let barT=null;
-function applyBar(){document.body.classList.toggle('ah',prefs.autohide);document.body.classList.remove('bshow');setTimeout(()=>wins.forEach(w=>place(w,true)),30)}
+/* barra a scomparsa: 'on' sempre, 'land' solo con l'iPhone in orizzontale, 'off' mai */
+const effAH=()=>prefs.ahMode==='on'||(prefs.ahMode==='land'&&innerWidth>innerHeight);
+prefs.autohide=effAH();
+function applyBar(){prefs.autohide=effAH();document.body.classList.toggle('ah',prefs.autohide);document.body.classList.remove('bshow');setTimeout(()=>wins.forEach(w=>place(w,true)),30)}
 function showBar(stay){if(!prefs.autohide)return;document.body.classList.add('bshow');clearTimeout(barT);if(!stay)barT=setTimeout(hideBar,2500)}
 function hideBar(){clearTimeout(barT);if(!prefs.autohide)return;if(menuOpen||(focused&&focused.closest('#bar'))){barT=setTimeout(hideBar,1500);return}document.body.classList.remove('bshow')}
 $('#hot').addEventListener('pointerdown',e=>{e.preventDefault();showBar()});
 $('#hot').addEventListener('pointerenter',()=>showBar());
+/* girando l'iPhone la barra passa da fissa a scomparsa: la mostro un attimo, poi si nasconde */
+function checkAH(){if(effAH()===prefs.autohide)return;applyBar();if(prefs.autohide)showBar()}
+addEventListener('resize',()=>setTimeout(checkAH,120));addEventListener('orientationchange',()=>setTimeout(checkAH,450));
 addEventListener('pointermove',e=>{if(!prefs.autohide)return;if(e.clientY>innerHeight-14||e.target.closest&&e.target.closest('#bar'))showBar()});
 
 /* ================= window manager ================= */
@@ -1036,8 +1042,9 @@ function makeSettings(body){
    <div class="row"><label class="btn pri" data-nav>Scegli una foto<input type="file" accept="image/*" hidden></label><span class="muted" style="font-size:13px;flex:1;min-width:200px">Negli occhiali il nero è trasparente: con uno sfondo colorato vedi meno quello che hai attorno.</span></div>
    <label class="rng"><span>Scurisci lo sfondo <b class="dv"></b></span><input type="range" min="0" max="80" step="5" data-nav aria-label="Scurisci lo sfondo"></label></div>
   <div class="spane" data-p="bar" hidden><div class="opts">
-   <button class="opt" data-nav data-ah="0"><b>Sempre visibile</b><small>La barra resta fissa in basso</small></button>
-   <button class="opt" data-nav data-ah="1"><b>A scomparsa</b><small>Si nasconde e le finestre prendono tutto lo schermo</small></button></div>
+   <button class="opt" data-nav data-ah="off"><b>Sempre visibile</b><small>La barra resta fissa in basso</small></button>
+   <button class="opt" data-nav data-ah="land"><b>A scomparsa in orizzontale</b><small>Fissa in verticale, si nasconde con l'iPhone girato</small></button>
+   <button class="opt" data-nav data-ah="on"><b>Sempre a scomparsa</b><small>Si nasconde e le finestre prendono tutto lo schermo</small></button></div>
    <label class="rng"><span>Posizione della barra in verticale <b class="nv"></b></span><input type="range" class="nudge" min="-60" max="60" step="2" data-nav aria-label="Posizione della barra in verticale"></label>
    <p class="muted" style="margin:0;font-size:13px;max-width:600px">Solo se, con l'iPhone in verticale, la barra resta tagliata o lascia una fascia vuota sotto: sposta finché tocca il bordo. GlassDesk lo corregge già da solo, questo è un ritocco a mano.</p>
    <p class="muted" style="margin:0;font-size:14px;max-width:600px">Con la barra a scomparsa la fai apparire toccando il bordo in basso, portandoci il cursore, o con Start e Select sul controller. Si rinasconde da sola dopo qualche secondo.</p></div>`;
@@ -1049,7 +1056,7 @@ function makeSettings(body){
     sws.innerHTML='';list.forEach(w=>{const b=h(`<button class="sw${prefs.wall===w.id?' on':''}" data-nav><i></i><span></span></button>`);$('i',b).style.background=wallCss(w.id);$('i',b).style.backgroundSize='cover';$('i',b).style.backgroundPosition='center';$('span',b).textContent=w.n;
       b.addEventListener('click',()=>{prefs.wall=w.id;store.set('wall',w.id);applyWall();$$('.sw',sws).forEach(x=>x.classList.toggle('on',x===b))});sws.appendChild(b)});
     rng.value=prefs.dim;dv.textContent=prefs.dim+'%';
-    $$('[data-ah]',body).forEach(b=>b.classList.toggle('on',(b.dataset.ah==='1')===prefs.autohide));
+    $$('[data-ah]',body).forEach(b=>b.classList.toggle('on',b.dataset.ah===prefs.ahMode));
     $$('[data-th]',body).forEach(b=>b.classList.toggle('on',b.dataset.th===prefs.theme));
     $$('[data-ck]',body).forEach(b=>b.classList.toggle('on',b.dataset.ck===prefs.clock));
     const ac=$('.accs',body);ac.innerHTML='';ACCENTS.forEach(a=>{const b=h(`<button class="acc${a.c===prefs.accent?' on':''}" data-nav style="--c:${a.c}"></button>`);b.setAttribute('aria-label',a.n);b.title=a.n;
@@ -1061,7 +1068,7 @@ function makeSettings(body){
     const t=e.target.closest('[data-s]');if(t){$$('[data-s]',body).forEach(b=>b.classList.toggle('on',b===t));$$('.spane',body).forEach(p=>p.hidden=p.dataset.p!==t.dataset.s)}
     const th=e.target.closest('[data-th]');if(th){prefs.theme=th.dataset.th;store.set('theme',prefs.theme);applyLook();render()}
     const ck=e.target.closest('[data-ck]');if(ck){prefs.clock=ck.dataset.ck;store.set('clock',prefs.clock);applyLook();render()}
-    const a=e.target.closest('[data-ah]');if(a){prefs.autohide=a.dataset.ah==='1';store.set('autohide',prefs.autohide);applyBar();render();toast(prefs.autohide?'Barra a scomparsa: tocca il bordo in basso':'Barra sempre visibile')}});
+    const a=e.target.closest('[data-ah]');if(a){prefs.ahMode=a.dataset.ah;store.set('ahMode',prefs.ahMode);applyBar();render();toast(prefs.ahMode==='off'?'Barra sempre visibile':prefs.ahMode==='land'?'In orizzontale la barra si nasconde: tocca il bordo in basso':'Barra a scomparsa: tocca il bordo in basso')}});
   render();
   return{onKey(k,f){if((f===rng||f===nd)&&(k==='left'||k==='right')){const st=f===rng?5:2;f.value=+f.value+(k==='right'?st:-st);f.dispatchEvent(new Event('input'));return true}return false}};
 }
@@ -1079,7 +1086,7 @@ const APPS={
   settings:{title:'Impostazioni',sub:'Tema, colore, sfondo, barra',geo:[.2,.06,.6,.86],make:makeSettings}
 };
 const ORDER=['web','files','viewer','media','notes','util','games','links','settings'];
-applyLook();applyWall();if(prefs.autohide)document.body.classList.add('ah');
+applyLook();applyWall();document.body.classList.toggle('ah',prefs.autohide);
 function tick(){const d=new Date(),s=d.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'});$('#clk').textContent=s;$('#bigClock').textContent=s;
   $('#bigDate').textContent=d.toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'});util.refresh&&util.refresh();tickTimer()}
 tick();setInterval(tick,1000);
