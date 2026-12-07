@@ -1,12 +1,13 @@
 # GlassDesk
 
-Desktop a finestre per iPhone e occhiali AR (RayNeo GT Max), da usare con controller o tastiera Bluetooth.
-App: Browser, File, Lettore (PDF, Word, Excel/CSV, testo), Media, Note, Utility, Giochi, App iPhone.
+HUD per gli occhiali RayNeo GT Max collegati all'iPhone: tutto su nero puro (trasparente negli occhiali), informazioni sui bordi e centro libero.
 
-## Pubblicare su GitHub Pages
-1. Carica tutti i file di questa cartella nella radice del repository.
-2. Settings → Pages → Branch `main`, cartella `/ (root)` → Save.
-3. Apri il link `https://<utente>.github.io/<repo>/` in Safari → Condividi → Aggiungi alla schermata Home.
+- **In alto**: ora e data, meteo (ora, prossime 8 ore, massime/minime, pioggia, vento, alba e tramonto), crypto in tempo reale con grafico delle ultime 24 ore.
+- **In basso**: timer e cronometro, notizie che scorrono (ANSA, ANSA Sicilia, ANSA Tech, Cointelegraph), promemoria con orario, Arcade e impostazioni.
+- Tocca il centro vuoto per passare da *tutto* a *solo ora* a *schermo vuoto*.
+- **Arcade** trasparente a schermo intero (Blocchi, Invasori) con gesti da fare senza guardare.
+
+Si apre da Safari e si aggiunge alla schermata Home. Dati: Open-Meteo, Binance (CoinGecko di riserva), feed RSS.
 
 ## App nativa (cartella `ios/`)
 
