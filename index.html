@@ -144,6 +144,7 @@ input[type=range]{accent-color:var(--acc);width:100%}
 #toast.on{opacity:1}
 /* verticale: le strisce si impilano */
 @media (orientation:portrait){
+  #hud{padding-top:calc(env(safe-area-inset-top) + 38px)}
   /* in verticale: in alto ora e crypto affiancate, il centro va a capo a tutta larghezza; in basso prima le notizie */
   #z-tc{order:3;flex:1 1 100%;align-items:flex-start}
   #z-bc{order:-1;flex:1 1 100%;align-items:stretch}
@@ -458,17 +459,21 @@ document.addEventListener('pointerup',endDrag);document.addEventListener('pointe
 
 /* ---------- blocco del touch: tieni premuto il lucchetto 1 secondo per sbloccare ---------- */
 let lockHold=null;
-function lockTouch(){const r=$('#bLock').getBoundingClientRect(),k=$('#lockKey');Object.assign(k.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'});
-  $('#lockLayer').hidden=false;toast('Touch bloccato · tieni premuto il lucchetto per sbloccare')}
-function unlockTouch(){$('#lockLayer').hidden=true;$('#lockKey').classList.remove('hold');toast('Touch sbloccato')}
+let lockRaf=0;
+function syncKey(){const r=$('#bLock').getBoundingClientRect(),k=$('#lockKey');if(r.width){k.style.left=r.left+'px';k.style.top=r.top+'px';k.style.width=r.width+'px';k.style.height=r.height+'px'}
+  if(!$('#lockLayer').hidden)lockRaf=requestAnimationFrame(syncKey)}
+function lockTouch(){$('#lockLayer').hidden=false;cancelAnimationFrame(lockRaf);syncKey();toast('Touch bloccato · tieni premuto il lucchetto per sbloccare')}
+
+function unlockTouch(){$('#lockLayer').hidden=true;cancelAnimationFrame(lockRaf);clearTimeout(lockHold2);$('#lockKey').classList.remove('hold');toast('Touch sbloccato')}
 $('#bLock').addEventListener('click',e=>{e.stopPropagation();if(!editing)lockTouch()});
+let lockHold2=null;const lockPts=new Set();
+$('#lockLayer').addEventListener('pointerdown',e=>{lockPts.add(e.pointerId);if(lockPts.size===2){clearTimeout(lockHold2);lockHold2=setTimeout(unlockTouch,2000)}},{passive:false});
 $('#lockLayer').addEventListener('pointerdown',e=>{e.preventDefault();
   if(e.target.closest('#lockKey')){const k=$('#lockKey');k.classList.add('hold');clearTimeout(lockHold);lockHold=setTimeout(unlockTouch,1000)}
   else toast('Touch bloccato · tieni premuto il lucchetto')},{passive:false});
-const lockCancel=()=>{clearTimeout(lockHold);$('#lockKey').classList.remove('hold')};
+const lockCancel=e=>{if(e&&e.pointerId!=null)lockPts.delete(e.pointerId);if(lockPts.size<2)clearTimeout(lockHold2);clearTimeout(lockHold);$('#lockKey').classList.remove('hold')};
 ['pointerup','pointercancel','pointerleave'].forEach(t=>$('#lockLayer').addEventListener(t,lockCancel));
 ['touchstart','touchmove','gesturestart','dblclick','click','contextmenu'].forEach(t=>$('#lockLayer').addEventListener(t,e=>{e.preventDefault();e.stopPropagation()},{passive:false}));
-addEventListener('resize',()=>{if(!$('#lockLayer').hidden){const r=$('#bLock').getBoundingClientRect();Object.assign($('#lockKey').style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'})}});
 
 /* ---------- schermo acceso ---------- */
 let wake=null;
