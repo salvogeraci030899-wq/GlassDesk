@@ -1,0 +1,54 @@
+name: App iOS
+
+on:
+  push:
+    branches: [main]
+    paths: ['ios/**', '.github/workflows/ios.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Installa XcodeGen
+        run: brew install xcodegen
+
+      - name: Genera il progetto Xcode
+        working-directory: ios
+        run: xcodegen generate
+
+      - name: Compila (senza firma: la firma la fa SideStore)
+        working-directory: ios
+        run: |
+          set -o pipefail
+          xcodebuild -project GlassDesk.xcodeproj -target GlassDesk -configuration Release \
+            -sdk iphoneos SYMROOT="$PWD/build" \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            -quiet build
+
+      - name: Crea il file .ipa
+        run: |
+          mkdir -p Payload
+          cp -R ios/build/Release-iphoneos/GlassDesk.app Payload/
+          zip -qry GlassDesk.ipa Payload
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GlassDesk-ipa
+          path: GlassDesk.ipa
+
+      - name: Pubblica nella release "app-ios"
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: app-ios
+          name: GlassDesk app iOS
+          prerelease: true
+          files: GlassDesk.ipa
+          body: |
+            App nativa di GlassDesk per iPhone. Scarica GlassDesk.ipa da Safari e aprila con SideStore (o un altro strumento di firma).
+            Ultima compilazione: ${{ github.sha }}
