@@ -13,10 +13,10 @@
 <title>GlassDesk</title>
 <style>
 /* GlassDesk HUD: tutto su nero puro, che negli occhiali è trasparente. Informazioni sui bordi, centro libero. */
-:root{--acc:#5ee7ff;--bri:1;--fs:1;--font:-apple-system,"SF Pro Text",system-ui,sans-serif;--wbig:200;--wtxt:400;--up:#5dff9b;--dn:#ff6b8b;--dim:rgba(255,255,255,.55);--faint:rgba(255,255,255,.32);--line:color-mix(in srgb,var(--acc) 28%,transparent)}
+:root{--fontnum:var(--font);--ft:1;--fn:1;--acc:#5ee7ff;--bri:1;--fs:1;--font:-apple-system,"SF Pro Text",system-ui,sans-serif;--wbig:200;--wtxt:400;--up:#5dff9b;--dn:#ff6b8b;--dim:rgba(255,255,255,.55);--faint:rgba(255,255,255,.32);--line:color-mix(in srgb,var(--acc) 28%,transparent)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:#000;color:#fff;overflow:hidden;overscroll-behavior:none}
-body{font:var(--wtxt) calc(14px*var(--fs))/1.25 var(--font);-webkit-user-select:none;user-select:none;-webkit-text-size-adjust:100%;font-variant-numeric:tabular-nums}
+body{font:var(--wtxt) calc(14px*var(--fs)*var(--ft))/1.25 var(--font);-webkit-user-select:none;user-select:none;-webkit-text-size-adjust:100%;font-variant-numeric:tabular-nums}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
 #hud{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:space-between;opacity:var(--bri);transition:opacity .3s;
   padding:max(8px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) 0 max(14px,env(safe-area-inset-left))}
@@ -48,12 +48,12 @@ body.edit #editBar{display:block}
 .zpick button.on{background:var(--acc);color:#000}
 .wrow{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.08)}
 .wrow .n{flex:1}
-.fbtn{min-width:96px}
+.fbtn{min-width:96px;font-size:15px}
 .k{font-size:.72em;letter-spacing:.12em;text-transform:uppercase;color:var(--acc);opacity:.85;font-weight:600}
 .dim{color:var(--dim)}.faint{color:var(--faint)}
 .up{color:var(--up)}.dn{color:var(--dn)}
 /* ora */
-#time{font-size:3em;font-weight:var(--wbig);line-height:.95;letter-spacing:-.02em}
+#time{font-family:var(--fontnum);font-size:calc(3em*var(--fn)/var(--ft));font-weight:var(--wbig);line-height:.95;letter-spacing:-.02em}
 #time small{font-size:.38em;font-weight:300;color:var(--dim);margin-left:2px}
 #date{margin-top:3px;color:var(--dim);font-size:.92em}
 #date b{color:#fff;font-weight:500}
@@ -61,7 +61,7 @@ body.edit #editBar{display:block}
 #wWx{display:flex;gap:14px;align-items:flex-start;max-width:100%}
 #wxNow{display:flex;align-items:center;gap:6px;flex:none}
 #wxIco{font-size:2.1em;line-height:1}
-#wxT{font-size:2.5em;font-weight:var(--wbig);line-height:1}
+#wxT{font-family:var(--fontnum);font-size:calc(2.5em*var(--fn)/var(--ft));font-weight:var(--wbig);line-height:1}
 #wxInfo{min-width:0}
 #wxD{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #wxM{font-size:.82em;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -72,13 +72,13 @@ body.edit #editBar{display:block}
 /* crypto */
 .cx{display:grid;grid-template-columns:auto auto auto auto;gap:0 8px;align-items:center;justify-content:end;line-height:1.35}
 .cx b{font-weight:600;color:var(--acc);font-size:.85em;letter-spacing:.04em}
-.cx .pr{text-align:right;font-weight:500;transition:color .4s}
+.cx .pr{font-family:var(--fontnum);font-size:calc(1em*var(--fn)/var(--ft));text-align:right;font-weight:500;transition:color .4s}
 .cx .ch{text-align:right;font-size:.85em;min-width:4.2em}
 .cx canvas{width:calc(56px*var(--fs));height:calc(15px*var(--fs))}
 .tick-up{color:var(--up)!important}.tick-dn{color:var(--dn)!important}
 /* timer */
 #wTm{cursor:pointer;min-width:8em}
-#tmMain{font-size:1.6em;font-weight:var(--wbig);line-height:1.1}
+#tmMain{font-family:var(--fontnum);font-size:calc(1.6em*var(--fn)/var(--ft));font-weight:var(--wbig);line-height:1.1}
 #tmMain.ring{color:var(--dn);animation:blink .6s steps(2) infinite}
 @keyframes blink{50%{opacity:.25}}
 /* notizie */
@@ -183,15 +183,35 @@ const R=document.documentElement;
 const WIDGETS={clock:['wClock','Ora e data'],wx:['wWx','Meteo'],cx:['wCx','Crypto'],tm:['wTm','Timer'],news:['wNews','Notizie'],todo:['wTodo','Promemoria']};
 const ZONES={tl:'↖',tc:'↑',tr:'↗',bl:'↙',bc:'↓',br:'↘'};
 const DEF_LAYOUT={clock:{on:true,z:'tl'},wx:{on:true,z:'tc'},cx:{on:true,z:'tr'},tm:{on:true,z:'bl'},news:{on:true,z:'bc'},todo:{on:true,z:'br'}};
-const FONTS={sys:['Sistema','-apple-system,"SF Pro Text",system-ui,sans-serif'],round:['Arrotondato','ui-rounded,"SF Pro Rounded",-apple-system,system-ui,sans-serif'],mono:['Mono','ui-monospace,"SF Mono",Menlo,monospace'],serif:['Serif','ui-serif,"New York",Georgia,serif'],cond:['Condensato','"Avenir Next Condensed","Arial Narrow",sans-serif'],din:['DIN','"DIN Alternate","DIN Condensed",Bahnschrift,sans-serif'],futura:['Futura','Futura,"Century Gothic",sans-serif']};
+const GF='https://fonts.googleapis.com/css2?display=swap&family=';
+/* caratteri: [nome, famiglia, font da scaricare (Google o DSEG), scala] */
+const FONTS={sys:['Sistema','-apple-system,"SF Pro Text",system-ui,sans-serif',null,1],
+  orbitron:['Orbitron','Orbitron,sans-serif','Orbitron:wght@400;500;700',.86],
+  audiowide:['Audiowide','Audiowide,sans-serif','Audiowide',.9],
+  michroma:['Michroma','Michroma,sans-serif','Michroma',.8],
+  oxanium:['Oxanium','Oxanium,sans-serif','Oxanium:wght@300;400;600',1],
+  chakra:['Chakra Petch','"Chakra Petch",sans-serif','Chakra+Petch:wght@300;400;600',1],
+  sharetech:['Share Tech Mono','"Share Tech Mono",monospace','Share+Tech+Mono',1],
+  vt323:['VT323 terminale','VT323,monospace','VT323',1.3],
+  pixel:['Pixel','"Press Start 2P",monospace','Press+Start+2P',.62],
+  silk:['Silkscreen','Silkscreen,monospace','Silkscreen:wght@400;700',.9],
+  lcd14:['LCD 14 segmenti','"DSEG14-Classic",monospace','dseg',.8]};
+const NUMFONTS={same:['Come il testo',null,null,1],lcd7:['LCD','"DSEG7-Classic",monospace','dseg',.85],lcd7m:['LCD moderno','"DSEG7-Modern",monospace','dseg',.85],
+  lcd14:FONTS.lcd14,orbitron:FONTS.orbitron,vt323:FONTS.vt323,sharetech:FONTS.sharetech,pixel:FONTS.pixel,michroma:FONTS.michroma};
+const loadedF=new Set();
+function loadFont(f){const q=f&&f[2];if(!q||loadedF.has(q))return;loadedF.add(q);const l=document.createElement('link');l.rel='stylesheet';
+  l.href=q==='dseg'?'https://cdn.jsdelivr.net/npm/dseg/css/dseg.css':GF+q;document.head.appendChild(l)}
 const WEIGHTS={thin:['Sottile',200,400],norm:['Normale',300,400],bold:['Marcato',500,600]};
-const DEF={accent:'#5ee7ff',bri:100,fs:1,secs:false,font:'sys',weight:'thin',city:{n:'Barcellona Pozzo di Gotto',lat:38.149,lon:15.213},coins:['BTC','ETH','SOL'],news:'ansa',mode:'full'};
+const DEF={accent:'#5ee7ff',bri:100,fs:1,secs:false,font:'sys',numfont:'same',weight:'thin',city:{n:'Barcellona Pozzo di Gotto',lat:38.149,lon:15.213},coins:['BTC','ETH','SOL'],news:'ansa',mode:'full'};
 const P=Object.assign({},DEF,store.get('hud',{}));
+if(!FONTS[P.font])P.font='sys';if(!NUMFONTS[P.numfont])P.numfont='same';
 P.layout=Object.assign({},JSON.parse(JSON.stringify(DEF_LAYOUT)),P.layout||{});
 if(!Array.isArray(P.order))P.order=Object.keys(WIDGETS);for(const k in WIDGETS)if(!P.order.includes(k))P.order.push(k);
 const save=()=>store.set('hud',P);
 function applyLook(){R.style.setProperty('--acc',P.accent);R.style.setProperty('--bri',P.bri/100);R.style.setProperty('--fs',P.fs);$('#hud').dataset.mode=P.mode;
-  R.style.setProperty('--font',(FONTS[P.font]||FONTS.sys)[1]);const w=WEIGHTS[P.weight]||WEIGHTS.thin;R.style.setProperty('--wbig',w[1]);R.style.setProperty('--wtxt',w[2])}
+  const F=FONTS[P.font]||FONTS.sys,N=P.numfont==='same'?F:(NUMFONTS[P.numfont]||F);loadFont(F);loadFont(N);
+  R.style.setProperty('--font',F[1]+',-apple-system,system-ui,sans-serif');R.style.setProperty('--ft',F[3]);
+  R.style.setProperty('--fontnum',N[1]+','+F[1]+',-apple-system,system-ui,sans-serif');R.style.setProperty('--fn',N[3]);const w=WEIGHTS[P.weight]||WEIGHTS.thin;R.style.setProperty('--wbig',w[1]);R.style.setProperty('--wtxt',w[2])}
 let editing=false;
 function applyLayout(){for(const k of P.order){const L=P.layout[k],el=$('#'+WIDGETS[k][0]);if(!el||!L)continue;
     const z=$('#z-'+L.z)||$('#z-tl');z.appendChild(el);el.hidden=!L.on&&!editing;el.classList.toggle('off',!L.on)}
@@ -318,7 +338,7 @@ $('#alert').addEventListener('click',()=>stopAlarm());
 
 /* ---------- pannelli ---------- */
 let panelKind=null;
-function openPanel(kind){panelKind=kind;const p=$('#panel');p.hidden=false;renderPanel()}
+function openPanel(kind){panelKind=kind;if(kind==='set'){Object.values(FONTS).forEach(loadFont);Object.values(NUMFONTS).forEach(loadFont)}const p=$('#panel');p.hidden=false;renderPanel()}
 function closePanel(){panelKind=null;$('#panel').hidden=true;document.activeElement&&document.activeElement.blur&&document.activeElement.blur()}
 $('#panel').addEventListener('click',e=>{if(e.target.id==='panel'||e.target.closest('[data-close]'))closePanel()});
 function renderPanel(){const p=$('#panel'),h=$('h2',p),b=$('.pbody',p);
@@ -339,7 +359,8 @@ function renderPanel(){const p=$('#panel'),h=$('h2',p),b=$('.pbody',p);
     b.innerHTML=`<div class="lbl">Widget</div>
       ${P.order.map(k=>`<div class="wrow"><span class="n">${WIDGETS[k][1]}</span><span class="zpick">${Object.entries(ZONES).map(([z,a])=>`<button class="${P.layout[k].z===z?'on':''}" data-wz="${k}:${z}" aria-label="${a}">${a}</button>`).join('')}</span><button class="b ${P.layout[k].on?'on':''}" data-won="${k}" style="min-width:74px">${P.layout[k].on?'Attivo':'Spento'}</button></div>`).join('')}
       <div class="row"><button class="b pri" data-s="edit">Sposta trascinando</button><button class="b" data-s="resetl">Ripristina disposizione</button></div>
-      <div class="lbl">Carattere</div><div class="row">${Object.entries(FONTS).map(([k,[n,f]])=>`<button class="b fbtn ${P.font===k?'on':''}" data-font="${k}" style='font-family:${f}'>${n}</button>`).join('')}</div>
+      <div class="lbl">Carattere dei testi</div><div class="row">${Object.entries(FONTS).map(([k,[n,f]])=>`<button class="b fbtn ${P.font===k?'on':''}" data-font="${k}" style='font-family:${f}'>${n}</button>`).join('')}</div>
+      <div class="lbl">Carattere dei numeri (ora, gradi, prezzi, timer)</div><div class="row">${Object.entries(NUMFONTS).map(([k,[n,f]])=>`<button class="b fbtn ${P.numfont===k?'on':''}" data-nf="${k}" style='font-family:${f||'inherit'}'>${k==='same'?n:n+' 12:45'}</button>`).join('')}</div>
       <div class="lbl">Spessore</div><div class="row">${Object.entries(WEIGHTS).map(([k,[n,bw]])=>`<button class="b ${P.weight===k?'on':''}" data-wt="${k}" style="font-weight:${bw+100}">${n}</button>`).join('')}</div>
       <div class="lbl">Città del meteo</div><div class="row"><input type="search" id="cityIn" placeholder="${esc(P.city.n)}" style="flex:1"><button class="b" data-s="city">Cerca</button></div><div id="cityRes"></div>
       <div class="lbl">Crypto (simboli separati da spazio)</div><div class="row"><input type="text" id="coinIn" value="${esc(P.coins.join(' '))}" style="flex:1" autocapitalize="characters"><button class="b" data-s="coins">Salva</button></div>
@@ -374,6 +395,7 @@ $('#panel').addEventListener('click',async e=>{const t=e.target.closest('button'
   if(d.won){const k=d.won;P.layout[k].on=!P.layout[k].on;save();applyLayout();renderPanel();return}
   if(d.s==='edit'){closePanel();setEdit(true);return}
   if(d.s==='resetl'){P.layout=JSON.parse(JSON.stringify(DEF_LAYOUT));P.order=Object.keys(WIDGETS);save();applyLayout();renderPanel();toast('Disposizione ripristinata');return}
+  if(d.nf){P.numfont=d.nf;save();applyLook();renderPanel();setTimeout(drawCx,300);return}
   if(d.font){P.font=d.font;save();applyLook();renderPanel();setTimeout(drawCx,50);return}
   if(d.wt){P.weight=d.wt;save();applyLook();renderPanel();return}
   if(d.s==='secs'){P.secs=!P.secs;save();drawClock(new Date());renderPanel();return}
