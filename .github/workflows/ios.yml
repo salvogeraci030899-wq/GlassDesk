@@ -22,7 +22,7 @@ jobs:
         working-directory: ios
         run: xcodegen generate
 
-      - name: Compila (senza firma: la firma la fa SideStore)
+      - name: "Compila (senza firma, la firma la fa SideStore)"
         working-directory: ios
         run: |
           set -o pipefail
