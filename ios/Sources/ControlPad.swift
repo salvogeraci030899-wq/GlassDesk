@@ -182,14 +182,14 @@ final class TrackpadView: UIView {
             hint.leadingAnchor.constraint(greaterThanOrEqualTo: leadingAnchor, constant: 12)
         ])
 
-        let pan1 = UIPanGestureRecognizer(target: self, action: #selector(move(_:)))
+        let pan1 = UIPanGestureRecognizer(target: self, action: #selector(padMove(_:)))
         pan1.minimumNumberOfTouches = 1
         pan1.maximumNumberOfTouches = 1
-        let pan2 = UIPanGestureRecognizer(target: self, action: #selector(scroll(_:)))
+        let pan2 = UIPanGestureRecognizer(target: self, action: #selector(padScroll(_:)))
         pan2.minimumNumberOfTouches = 2
         pan2.maximumNumberOfTouches = 2
-        let tap = UITapGestureRecognizer(target: self, action: #selector(tap(_:)))
-        let hold = UILongPressGestureRecognizer(target: self, action: #selector(hold(_:)))
+        let tap = UITapGestureRecognizer(target: self, action: #selector(padTap(_:)))
+        let hold = UILongPressGestureRecognizer(target: self, action: #selector(padHold(_:)))
         hold.minimumPressDuration = 0.35
         hold.allowableMovement = 12
         for g in [pan1, pan2, tap, hold] as [UIGestureRecognizer] { addGestureRecognizer(g) }
@@ -197,7 +197,7 @@ final class TrackpadView: UIView {
 
     required init?(coder: NSCoder) { fatalError("init(coder:) non usato") }
 
-    @objc private func move(_ g: UIPanGestureRecognizer) {
+    @objc private func padMove(_ g: UIPanGestureRecognizer) {
         let t = g.translation(in: self)
         g.setTranslation(.zero, in: self)
         let v = g.velocity(in: self)
@@ -205,18 +205,18 @@ final class TrackpadView: UIView {
         onMove?(CGPoint(x: t.x * acc, y: t.y * acc))
     }
 
-    @objc private func scroll(_ g: UIPanGestureRecognizer) {
+    @objc private func padScroll(_ g: UIPanGestureRecognizer) {
         let t = g.translation(in: self)
         g.setTranslation(.zero, in: self)
         onScroll?(CGPoint(x: t.x * 2.2, y: t.y * 2.2))
     }
 
-    @objc private func tap(_ g: UITapGestureRecognizer) {
+    @objc private func padTap(_ g: UITapGestureRecognizer) {
         UIImpactFeedbackGenerator(style: .light).impactOccurred()
         onClick?()
     }
 
-    @objc private func hold(_ g: UILongPressGestureRecognizer) {
+    @objc private func padHold(_ g: UILongPressGestureRecognizer) {
         let p = g.location(in: self)
         switch g.state {
         case .began:
