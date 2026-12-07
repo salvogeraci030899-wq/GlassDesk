@@ -13,32 +13,56 @@
 <title>GlassDesk</title>
 <style>
 /* GlassDesk HUD: tutto su nero puro, che negli occhiali è trasparente. Informazioni sui bordi, centro libero. */
-:root{--acc:#5ee7ff;--bri:1;--fs:1;--up:#5dff9b;--dn:#ff6b8b;--dim:rgba(255,255,255,.55);--faint:rgba(255,255,255,.32);--line:color-mix(in srgb,var(--acc) 28%,transparent)}
+:root{--acc:#5ee7ff;--bri:1;--fs:1;--font:-apple-system,"SF Pro Text",system-ui,sans-serif;--wbig:200;--wtxt:400;--up:#5dff9b;--dn:#ff6b8b;--dim:rgba(255,255,255,.55);--faint:rgba(255,255,255,.32);--line:color-mix(in srgb,var(--acc) 28%,transparent)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:#000;color:#fff;overflow:hidden;overscroll-behavior:none}
-body{font:calc(14px*var(--fs))/1.25 -apple-system,"SF Pro Text",system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-text-size-adjust:100%;font-variant-numeric:tabular-nums}
+body{font:var(--wtxt) calc(14px*var(--fs))/1.25 var(--font);-webkit-user-select:none;user-select:none;-webkit-text-size-adjust:100%;font-variant-numeric:tabular-nums}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
 #hud{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:space-between;opacity:var(--bri);transition:opacity .3s;
   padding:max(8px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) 0 max(14px,env(safe-area-inset-left))}
 .strip{display:grid;align-items:start;gap:calc(18px*var(--fs))}
-#top{grid-template-columns:auto 1fr auto}
+#top{grid-template-columns:minmax(0,auto) minmax(0,1fr) minmax(0,auto)}
 #bot{grid-template-columns:minmax(0,auto) minmax(0,1fr) minmax(0,auto) auto;align-items:end;border-top:1px solid var(--line);
   padding:8px 0 max(8px,env(safe-area-inset-bottom))}
 #mid{flex:1}
-.w{min-width:0;text-align:left}
+.w{min-width:0;text-align:left;max-width:100%}
+.z{display:flex;flex-direction:column;gap:calc(10px*var(--fs));min-width:0}
+.z-c{align-items:center}.z-r{align-items:flex-end}.z-r>.w{text-align:right}
+#bot .z{justify-content:flex-end}
+.z-c>#wNews,.z-c>#wTodo{align-self:stretch}
+.z-l .cx{justify-content:start}
+#bot.empty{border-top-color:transparent}
+.w[hidden]{display:none!important}
+/* modifica disposizione */
+body.edit .z{min-height:46px;min-width:110px;outline:1px dashed color-mix(in srgb,var(--acc) 45%,transparent);outline-offset:3px;border-radius:10px}
+body.edit .z.over{outline:2px solid var(--acc);background:color-mix(in srgb,var(--acc) 10%,transparent)}
+body.edit .w{outline:1px solid color-mix(in srgb,var(--acc) 70%,transparent);border-radius:8px;cursor:grab;touch-action:none;position:relative}
+body.edit .w.off{opacity:.28}
+body.edit .w.off::after{content:'spento';position:absolute;top:2px;right:4px;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--dn)}
+body.edit .w *{pointer-events:none}
+.ghost{position:fixed;z-index:50;pointer-events:none;opacity:.85;outline:2px solid var(--acc);border-radius:8px;background:#000}
+#editBar{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:45;text-align:center;display:none}
+body.edit #editBar{display:block}
+#editBar p{margin:0 0 10px;color:var(--dim);font-size:.95em}
+.zpick{display:inline-grid;grid-template-columns:repeat(3,26px);gap:3px}
+.zpick button{width:26px;height:20px;border-radius:5px;box-shadow:inset 0 0 0 1px var(--line);font-size:11px}
+.zpick button.on{background:var(--acc);color:#000}
+.wrow{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.08)}
+.wrow .n{flex:1}
+.fbtn{min-width:96px}
 .k{font-size:.72em;letter-spacing:.12em;text-transform:uppercase;color:var(--acc);opacity:.85;font-weight:600}
 .dim{color:var(--dim)}.faint{color:var(--faint)}
 .up{color:var(--up)}.dn{color:var(--dn)}
 /* ora */
-#time{font-size:3em;font-weight:200;line-height:.95;letter-spacing:-.02em}
+#time{font-size:3em;font-weight:var(--wbig);line-height:.95;letter-spacing:-.02em}
 #time small{font-size:.38em;font-weight:300;color:var(--dim);margin-left:2px}
 #date{margin-top:3px;color:var(--dim);font-size:.92em}
 #date b{color:#fff;font-weight:500}
 /* meteo */
-#wWx{justify-self:center;display:flex;gap:14px;align-items:flex-start;max-width:100%}
+#wWx{display:flex;gap:14px;align-items:flex-start;max-width:100%}
 #wxNow{display:flex;align-items:center;gap:6px;flex:none}
 #wxIco{font-size:2.1em;line-height:1}
-#wxT{font-size:2.5em;font-weight:200;line-height:1}
+#wxT{font-size:2.5em;font-weight:var(--wbig);line-height:1}
 #wxInfo{min-width:0}
 #wxD{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #wxM{font-size:.82em;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -47,7 +71,6 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 #wxH i{display:block;font-style:normal;font-size:1.15em}
 #wxH .p{color:var(--acc);font-size:.85em}
 /* crypto */
-#wCx{justify-self:end}
 .cx{display:grid;grid-template-columns:auto auto auto auto;gap:0 8px;align-items:center;justify-content:end;line-height:1.35}
 .cx b{font-weight:600;color:var(--acc);font-size:.85em;letter-spacing:.04em}
 .cx .pr{text-align:right;font-weight:500;transition:color .4s}
@@ -56,7 +79,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .tick-up{color:var(--up)!important}.tick-dn{color:var(--dn)!important}
 /* timer */
 #wTm{cursor:pointer;min-width:8em}
-#tmMain{font-size:1.6em;font-weight:300;line-height:1.1}
+#tmMain{font-size:1.6em;font-weight:var(--wbig);line-height:1.1}
 #tmMain.ring{color:var(--dn);animation:blink .6s steps(2) infinite}
 @keyframes blink{50%{opacity:.25}}
 /* notizie */
@@ -112,10 +135,11 @@ input[type=range]{accent-color:var(--acc);width:100%}
 #toast.on{opacity:1}
 /* verticale: le strisce si impilano */
 @media (orientation:portrait){
-  #top{grid-template-columns:1fr auto;grid-template-areas:"c x" "w w"}
-  #wClock{grid-area:c}#wCx{grid-area:x}#wWx{grid-area:w;justify-self:start;margin-top:6px}
-  #bot{grid-template-columns:1fr auto;grid-template-areas:"n n" "t d" "o d";row-gap:10px}
-  #wNews{grid-area:n;padding:0}#wTm{grid-area:t}#wTodo{grid-area:o;max-width:none}#dock{grid-area:d;flex-direction:column}
+  #top{grid-template-columns:1fr auto;grid-template-areas:"l r" "c c";row-gap:8px}
+  #z-tl{grid-area:l}#z-tr{grid-area:r}#z-tc{grid-area:c;align-items:flex-start}
+  #bot{grid-template-columns:1fr auto;grid-template-areas:"c c" "l d" "r d";row-gap:10px}
+  #z-bc{grid-area:c;align-items:stretch}#z-bl{grid-area:l}#z-br{grid-area:r;align-items:flex-start}#z-br>.w{text-align:left}#dock{grid-area:d;flex-direction:column}
+  #wNews{padding:0}#wTodo{max-width:none}
 }
 #arcade{position:fixed;inset:0;z-index:2147483000;background:#000;touch-action:none;display:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#arcade.on{display:block}#arcade canvas{display:block}
 </style>
@@ -123,18 +147,18 @@ input[type=range]{accent-color:var(--acc);width:100%}
 <body>
 <div id="hud" data-mode="full">
   <header class="strip" id="top">
-    <section class="w" id="wClock"><div id="time">--:--</div><div id="date"></div></section>
-    <section class="w" id="wWx">
+    <div class="z z-l" id="z-tl"><section class="w" id="wClock"><div id="time">--:--</div><div id="date"></div></section></div>
+    <div class="z z-c" id="z-tc"><section class="w" id="wWx">
       <div id="wxNow"><span id="wxIco"></span><span id="wxT">--°</span></div>
       <div id="wxInfo"><div id="wxD" class="dim">Meteo in arrivo…</div><div id="wxM"></div><div id="wxH"></div></div>
-    </section>
-    <section class="w" id="wCx"><div class="cx" id="cxRows"></div></section>
+    </section></div>
+    <div class="z z-r" id="z-tr"><section class="w" id="wCx"><div class="cx" id="cxRows"></div></section></div>
   </header>
   <div id="mid"></div>
   <footer class="strip" id="bot">
-    <section class="w" id="wTm"><div class="k">Timer</div><div id="tmMain" class="faint">—</div><div id="tmSub" class="dim"></div></section>
-    <section class="w" id="wNews"><div id="nwHead"><span class="k" id="nwSrc">Notizie</span><span class="faint" id="nwMeta"></span></div><div id="nwT" class="dim">In arrivo…</div></section>
-    <section class="w" id="wTodo"><div class="k" id="tdK">Promemoria</div><div id="tdList"></div></section>
+    <div class="z z-l" id="z-bl"><section class="w" id="wTm"><div class="k">Timer</div><div id="tmMain" class="faint">—</div><div id="tmSub" class="dim"></div></section></div>
+    <div class="z z-c" id="z-bc"><section class="w" id="wNews"><div id="nwHead"><span class="k" id="nwSrc">Notizie</span><span class="faint" id="nwMeta"></span></div><div id="nwT" class="dim">In arrivo…</div></section></div>
+    <div class="z z-r" id="z-br"><section class="w" id="wTodo"><div class="k" id="tdK">Promemoria</div><div id="tdList"></div></section></div>
     <nav id="dock">
       <button id="bArc" aria-label="Arcade"><svg viewBox="0 0 24 24"><path d="M7 8h10a4 4 0 0 1 4 4v1.5a3 3 0 0 1-5.4 1.8L14.5 14h-5l-1.1 1.3A3 3 0 0 1 3 13.5V12a4 4 0 0 1 4-4z"/><path d="M7.5 10.5v3M6 12h3M15.5 11.5h.01M17.5 12.8h.01"/></svg></button>
       <button id="bSet" aria-label="Impostazioni"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
@@ -144,6 +168,7 @@ input[type=range]{accent-color:var(--acc);width:100%}
 <div id="panel" hidden><div class="pbox"><div class="phd"><h2></h2><button class="x" data-close aria-label="Chiudi">✕</button></div><div class="pbody"></div></div></div>
 <div id="alert" hidden><div><b></b><span>Tocca per chiudere</span></div></div>
 <div id="toast"></div>
+<div id="editBar"><p>Trascina i widget dove vuoi · tocca un widget per accenderlo o spegnerlo</p><button class="b pri" id="editDone">Fatto</button></div>
 <script>
 {
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
@@ -156,11 +181,25 @@ const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearT
 const R=document.documentElement;
 
 /* ---------- impostazioni ---------- */
-const DEF={accent:'#5ee7ff',bri:100,fs:1,secs:false,city:{n:'Barcellona Pozzo di Gotto',lat:38.149,lon:15.213},coins:['BTC','ETH','SOL'],news:'ansa',mode:'full'};
+const WIDGETS={clock:['wClock','Ora e data'],wx:['wWx','Meteo'],cx:['wCx','Crypto'],tm:['wTm','Timer'],news:['wNews','Notizie'],todo:['wTodo','Promemoria']};
+const ZONES={tl:'↖',tc:'↑',tr:'↗',bl:'↙',bc:'↓',br:'↘'};
+const DEF_LAYOUT={clock:{on:true,z:'tl'},wx:{on:true,z:'tc'},cx:{on:true,z:'tr'},tm:{on:true,z:'bl'},news:{on:true,z:'bc'},todo:{on:true,z:'br'}};
+const FONTS={sys:['Sistema','-apple-system,"SF Pro Text",system-ui,sans-serif'],round:['Arrotondato','ui-rounded,"SF Pro Rounded",-apple-system,system-ui,sans-serif'],mono:['Mono','ui-monospace,"SF Mono",Menlo,monospace'],serif:['Serif','ui-serif,"New York",Georgia,serif'],cond:['Condensato','"Avenir Next Condensed","Arial Narrow",sans-serif'],din:['DIN','"DIN Alternate","DIN Condensed",Bahnschrift,sans-serif'],futura:['Futura','Futura,"Century Gothic",sans-serif']};
+const WEIGHTS={thin:['Sottile',200,400],norm:['Normale',300,400],bold:['Marcato',500,600]};
+const DEF={accent:'#5ee7ff',bri:100,fs:1,secs:false,font:'sys',weight:'thin',city:{n:'Barcellona Pozzo di Gotto',lat:38.149,lon:15.213},coins:['BTC','ETH','SOL'],news:'ansa',mode:'full'};
 const P=Object.assign({},DEF,store.get('hud',{}));
+P.layout=Object.assign({},JSON.parse(JSON.stringify(DEF_LAYOUT)),P.layout||{});
+if(!Array.isArray(P.order))P.order=Object.keys(WIDGETS);for(const k in WIDGETS)if(!P.order.includes(k))P.order.push(k);
 const save=()=>store.set('hud',P);
-function applyLook(){R.style.setProperty('--acc',P.accent);R.style.setProperty('--bri',P.bri/100);R.style.setProperty('--fs',P.fs);$('#hud').dataset.mode=P.mode}
-applyLook();
+function applyLook(){R.style.setProperty('--acc',P.accent);R.style.setProperty('--bri',P.bri/100);R.style.setProperty('--fs',P.fs);$('#hud').dataset.mode=P.mode;
+  R.style.setProperty('--font',(FONTS[P.font]||FONTS.sys)[1]);const w=WEIGHTS[P.weight]||WEIGHTS.thin;R.style.setProperty('--wbig',w[1]);R.style.setProperty('--wtxt',w[2])}
+let editing=false;
+function applyLayout(){for(const k of P.order){const L=P.layout[k],el=$('#'+WIDGETS[k][0]);if(!el||!L)continue;
+    const z=$('#z-'+L.z)||$('#z-tl');z.appendChild(el);el.hidden=!L.on&&!editing;el.classList.toggle('off',!L.on)}
+  $('#bot').classList.toggle('empty',['bl','bc','br'].every(z=>![...$('#z-'+z).children].some(c=>!c.hidden)));
+  setTimeout(()=>{try{drawCx()}catch(_){}},30)}
+function readOrder(){const o=[];for(const z in ZONES)for(const c of $('#z-'+z).children){const k=Object.keys(WIDGETS).find(k=>WIDGETS[k][0]===c.id);if(k){o.push(k);P.layout[k].z=z}}P.order=o;save()}
+applyLook();applyLayout();
 
 /* suono breve per avvisi */
 let ac=null;
@@ -298,16 +337,21 @@ function renderPanel(){const p=$('#panel'),h=$('h2',p),b=$('.pbody',p);
       ${TD.some(x=>x.done)?'<div class="row"><button class="b" data-d="clear">Togli i completati</button></div>':''}`;
     setTimeout(()=>{const i=$('#tdIn');i&&i.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addTodo()}})})}
   else if(panelKind==='set'){h.textContent='Impostazioni';
-    b.innerHTML=`<div class="lbl">Città del meteo</div><div class="row"><input type="search" id="cityIn" placeholder="${esc(P.city.n)}" style="flex:1"><button class="b" data-s="city">Cerca</button></div><div id="cityRes"></div>
+    b.innerHTML=`<div class="lbl">Widget</div>
+      ${P.order.map(k=>`<div class="wrow"><span class="n">${WIDGETS[k][1]}</span><span class="zpick">${Object.entries(ZONES).map(([z,a])=>`<button class="${P.layout[k].z===z?'on':''}" data-wz="${k}:${z}" aria-label="${a}">${a}</button>`).join('')}</span><button class="b ${P.layout[k].on?'on':''}" data-won="${k}" style="min-width:74px">${P.layout[k].on?'Attivo':'Spento'}</button></div>`).join('')}
+      <div class="row"><button class="b pri" data-s="edit">Sposta trascinando</button><button class="b" data-s="resetl">Ripristina disposizione</button></div>
+      <div class="lbl">Carattere</div><div class="row">${Object.entries(FONTS).map(([k,[n,f]])=>`<button class="b fbtn ${P.font===k?'on':''}" data-font="${k}" style='font-family:${f}'>${n}</button>`).join('')}</div>
+      <div class="lbl">Spessore</div><div class="row">${Object.entries(WEIGHTS).map(([k,[n,bw]])=>`<button class="b ${P.weight===k?'on':''}" data-wt="${k}" style="font-weight:${bw+100}">${n}</button>`).join('')}</div>
+      <div class="lbl">Città del meteo</div><div class="row"><input type="search" id="cityIn" placeholder="${esc(P.city.n)}" style="flex:1"><button class="b" data-s="city">Cerca</button></div><div id="cityRes"></div>
       <div class="lbl">Crypto (simboli separati da spazio)</div><div class="row"><input type="text" id="coinIn" value="${esc(P.coins.join(' '))}" style="flex:1" autocapitalize="characters"><button class="b" data-s="coins">Salva</button></div>
       <div class="lbl">Notizie</div><div class="row">${Object.entries(NEWS).map(([k,v])=>`<button class="b ${P.news===k?'on':''}" data-news="${k}">${v.n}</button>`).join('')}</div>
       <div class="lbl">Colore</div><div class="row">${['#5ee7ff','#5dff9b','#ffd84d','#ff9f4d','#ff5ea8','#b48cff','#ffffff'].map(c=>`<button class="sw ${P.accent===c?'on':''}" data-acc="${c}" style="background:${c}" aria-label="${c}"></button>`).join('')}</div>
-      <div class="lbl">Luminosità · ${P.bri}%</div><input type="range" id="briIn" min="25" max="100" step="5" value="${P.bri}">
+      <div class="lbl" id="briL">Luminosità · ${P.bri}%</div><input type="range" id="briIn" min="25" max="100" step="5" value="${P.bri}">
       <div class="lbl">Dimensione testo</div><div class="row">${[[.85,'Piccolo'],[1,'Medio'],[1.15,'Grande']].map(([v,n])=>`<button class="b ${P.fs===v?'on':''}" data-fs="${v}">${n}</button>`).join('')}</div>
       <div class="lbl">Ora</div><div class="row"><button class="b ${P.secs?'on':''}" data-s="secs">Mostra i secondi</button></div>
-      <div class="lbl">Uso</div><p class="dim" style="font-size:.9em;margin:6px 0">Tocca il centro vuoto per passare da: tutto → solo ora → schermo spento. Tocca le notizie per la successiva, tienile premute per aprirle. Il pulsante del controller Start apre l'Arcade.</p>
+      <div class="lbl">Uso</div><p class="dim" style="font-size:.9em;margin:6px 0">Tocca il centro vuoto per passare da: tutto → solo ora → schermo spento. Con «Sposta trascinando» porti i widget in uno dei 6 angoli e bordi, e li accendi o spegni con un tocco. Tocca le notizie per la successiva, tienile premute per aprirle. Il pulsante del controller Start apre l'Arcade.</p>
       <div class="row"><button class="b" data-s="refresh">Aggiorna i dati</button></div>`;
-    $('#briIn',b).addEventListener('input',e=>{P.bri=+e.target.value;save();applyLook();$$('.lbl',b)[4].textContent=`Luminosità · ${P.bri}%`})}}
+    $('#briIn',b).addEventListener('input',e=>{P.bri=+e.target.value;save();applyLook();$('#briL').textContent=`Luminosità · ${P.bri}%`})}}
 function addTodo(){const t=($('#tdIn').value||'').trim();if(!t)return;const at=nextAt($('#tdAt').value);TD.push({id:Date.now(),t,at,done:false,fired:false});saveTD();drawTodo();renderPanel();setTimeout(()=>{const i=$('#tdIn');i&&i.focus()},50)}
 $('#panel').addEventListener('click',async e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset;
   if(d.m){startTimer(+d.m*6e4);closePanel();return}
@@ -327,6 +371,12 @@ $('#panel').addEventListener('click',async e=>{const t=e.target.closest('button'
   if(d.news){P.news=d.news;save();NW=[];$('#nwT').textContent='In arrivo…';loadNews();renderPanel();return}
   if(d.acc){P.accent=d.acc;save();applyLook();drawCx();renderPanel();return}
   if(d.fs){P.fs=+d.fs;save();applyLook();renderPanel();setTimeout(drawCx,50);return}
+  if(d.wz){const [k,z]=d.wz.split(':');P.layout[k].z=z;P.order=P.order.filter(x=>x!==k).concat(k);save();applyLayout();renderPanel();return}
+  if(d.won){const k=d.won;P.layout[k].on=!P.layout[k].on;save();applyLayout();renderPanel();return}
+  if(d.s==='edit'){closePanel();setEdit(true);return}
+  if(d.s==='resetl'){P.layout=JSON.parse(JSON.stringify(DEF_LAYOUT));P.order=Object.keys(WIDGETS);save();applyLayout();renderPanel();toast('Disposizione ripristinata');return}
+  if(d.font){P.font=d.font;save();applyLook();renderPanel();setTimeout(drawCx,50);return}
+  if(d.wt){P.weight=d.wt;save();applyLook();renderPanel();return}
   if(d.s==='secs'){P.secs=!P.secs;save();drawClock(new Date());renderPanel();return}
   if(d.s==='refresh'){loadWx();loadCx();loadNews();toast('Aggiornamento…');return}
   if(d.s==='coins'){const c=$('#coinIn').value.toUpperCase().split(/[\s,]+/).map(s=>s.replace(/USDT$/,'')).filter(Boolean).slice(0,5);if(c.length){P.coins=c;save();buildCx();loadCx();toast('Crypto aggiornate')}return}
@@ -337,19 +387,38 @@ $('#panel').addEventListener('click',async e=>{const t=e.target.closest('button'
   if(d.ci!=null){const c=$('#cityRes')._res[+d.ci];P.city={n:c.name,lat:c.latitude,lon:c.longitude};save();loadWx();toast('Meteo: '+c.name);renderPanel();return}});
 
 /* ---------- tocchi sui widget ---------- */
-$('#wTm').addEventListener('click',()=>{if(ringing)return stopAlarm();openPanel('tm')});
-$('#wTodo').addEventListener('click',()=>openPanel('todo'));
+$('#wTm').addEventListener('click',()=>{if(editing)return;if(ringing)return stopAlarm();openPanel('tm')});
+$('#wTodo').addEventListener('click',()=>{if(!editing)openPanel('todo')});
 $('#bSet').addEventListener('click',()=>openPanel('set'));
 $('#bArc').addEventListener('click',()=>arcade.open());
-$('#wWx').addEventListener('click',()=>{loadWx();toast('Meteo aggiornato')});
-$('#wCx').addEventListener('click',()=>{loadCx();toast('Crypto aggiornate')});
+$('#wWx').addEventListener('click',()=>{if(editing)return;loadWx();toast('Meteo aggiornato')});
+$('#wCx').addEventListener('click',()=>{if(editing)return;loadCx();toast('Crypto aggiornate')});
 let nwHold=null,nwHeld=false;
-$('#wNews').addEventListener('pointerdown',()=>{nwHeld=false;nwHold=setTimeout(()=>{nwHeld=true;const it=NW[nwI%NW.length];if(it&&it.l)window.open(it.l,'_blank')},600)});
-$('#wNews').addEventListener('pointerup',()=>{clearTimeout(nwHold);if(!nwHeld&&NW.length){nwI++;showNews()}});
+$('#wNews').addEventListener('pointerdown',()=>{if(editing)return;nwHeld=false;nwHold=setTimeout(()=>{nwHeld=true;const it=NW[nwI%NW.length];if(it&&it.l)window.open(it.l,'_blank')},600)});
+$('#wNews').addEventListener('pointerup',()=>{clearTimeout(nwHold);if(editing)return;if(!nwHeld&&NW.length){nwI++;showNews()}});
 $('#wNews').addEventListener('pointercancel',()=>clearTimeout(nwHold));
 const MODES=['full','min','off'],MODEN={full:'Tutto',min:'Solo ora',off:'Schermo vuoto'};
-$('#hud').addEventListener('click',e=>{if(e.target.closest('.w,#dock'))return;
+$('#hud').addEventListener('click',e=>{if(editing||e.target.closest('.w,#dock'))return;
   const i=(MODES.indexOf(P.mode)+1)%3;P.mode=MODES[i];save();applyLook();if(P.mode!=='off')toast(MODEN[P.mode])});
+
+/* ---------- modifica disposizione: trascina per spostare, tocca per accendere/spegnere ---------- */
+function setEdit(on){editing=on;document.body.classList.toggle('edit',on);if(on){P.mode='full';applyLook()}applyLayout();if(!on){readOrder();toast('Disposizione salvata')}}
+$('#editDone').addEventListener('click',e=>{e.stopPropagation();setEdit(false)});
+let drag=null;
+document.addEventListener('pointerdown',e=>{if(!editing)return;const w=e.target.closest('.w');if(!w)return;e.preventDefault();
+  drag={w,x:e.clientX,y:e.clientY,moved:false,g:null,id:e.pointerId}},{passive:false});
+document.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+  if(!drag.moved&&Math.hypot(dx,dy)<10)return;
+  if(!drag.moved){drag.moved=true;const r=drag.w.getBoundingClientRect();const g=drag.w.cloneNode(true);g.removeAttribute('id');g.className='w ghost';g.style.width=r.width+'px';g.style.left=r.left+'px';g.style.top=r.top+'px';document.body.appendChild(g);drag.g=g;drag.ox=e.clientX-r.left;drag.oy=e.clientY-r.top;drag.w.style.opacity=.25}
+  drag.g.style.left=(e.clientX-drag.ox)+'px';drag.g.style.top=(e.clientY-drag.oy)+'px';
+  const z=zoneAt(e.clientX,e.clientY);$$('.z').forEach(x=>x.classList.toggle('over',x===z))});
+function zoneAt(x,y){let best=null,bd=1e9;for(const z of $$('.z')){const r=z.getBoundingClientRect();const dx=x<r.left?r.left-x:x>r.right?x-r.right:0,dy=y<r.top?r.top-y:y>r.bottom?y-r.bottom:0,d=dx+dy;if(d<bd){bd=d;best=z}}return best}
+function endDrag(e){if(!drag||e.pointerId!==drag.id)return;const d=drag;drag=null;$$('.z').forEach(x=>x.classList.remove('over'));
+  if(!d.moved){const k=Object.keys(WIDGETS).find(k=>WIDGETS[k][0]===d.w.id);if(k){P.layout[k].on=!P.layout[k].on;save();applyLayout();toast(WIDGETS[k][1]+(P.layout[k].on?' acceso':' spento'))}return}
+  d.g.remove();d.w.style.opacity='';const z=zoneAt(e.clientX,e.clientY);if(!z)return;
+  const before=[...z.children].find(c=>c!==d.w&&!c.hidden&&(()=>{const r=c.getBoundingClientRect();return e.clientY<r.top+r.height/2})());
+  z.insertBefore(d.w,before||null);readOrder();applyLayout()}
+document.addEventListener('pointerup',endDrag);document.addEventListener('pointercancel',e=>{if(drag&&drag.g)drag.g.remove();if(drag)drag.w.style.opacity='';drag=null});
 
 /* ---------- schermo acceso ---------- */
 let wake=null;
@@ -588,6 +657,7 @@ const arcade=(()=>{
 function fire(k){document.body.classList.add('kb');
   if(arcade.isOpen()){arcade.key(k);return}
   if(!$('#alert').hidden&&(k==='a'||k==='b')){stopAlarm();return}
+  if(editing){if(k==='b'||k==='a')setEdit(false);return}
   if(panelKind){if(k==='b')closePanel();return}
   if(k==='start'||k==='a')arcade.open()}
 const KEYS={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',Enter:'a',Escape:'b',' ':'a',x:'x'};
