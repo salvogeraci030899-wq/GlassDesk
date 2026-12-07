@@ -779,23 +779,27 @@ const arcade=(()=>{
     {id:'serpente',n:'SERPENTE',make:snake,c:GRN},{id:'racchette',n:'RACCHETTE',make:paddles,c:NEON},{id:'meteore',n:'METEORE',make:meteors,c:VIO}];
   let helpT=0;
   function startGame(i){menuSel=i;G=LIST[i].make();mode='play';helpT=4.5;store.set('arcLast',i);buzz();snd(523,.08,'triangle',.05,260)}
-  const tileAt=(x,y)=>{const top=H*.24,bot=H*.84;if(y<top||y>bot)return -1;return Math.min(2,Math.floor(x/(W/3)))+(y>(top+bot)/2?3:0)};
-  function drawMenu(t){txt('ARCADE TRASPARENTE',W/2,H*.11,Math.min(30,W*.04),NEON,'center',.9,700);
-    const top=H*.24,bot=H*.84,th=(bot-top)/2,tw=W/3;
-    LIST.forEach((g,i)=>{const c=i%3,r=Math.floor(i/3),x=c*tw+tw*.08,y=top+r*th+th*.08,bw=tw*.84,bh=th*.84,sel=kb()&&menuSel===i;
-      glow(g.c,sel?22:10);ctx.lineWidth=sel?3:1.8;ctx.globalAlpha=sel?1:.7;ctx.strokeRect(x,y,bw,bh);ctx.globalAlpha=1;
-      txt(g.n,x+bw/2,y+bh*.42,Math.min(26,W*.032),g.c,'center',1,700);txt('Record '+best('neon_'+g.id),x+bw/2,y+bh*.72,Math.min(14,W*.019),'#fff','center',.5)});
-    txt('Tocca un gioco · scorri in giù per uscire · '+(mute?'in su: accendi i suoni':'in su: spegni i suoni'),W/2,H*.93,Math.min(14,W*.019),'#fff','center',.45)}
+  /* menu: 3x2 in orizzontale, 2x3 in verticale */
+  const grid=()=>{const port=H>W,cols=port?2:3,rows=port?3:2,top=H*(port?.13:.24),bot=H*(port?.9:.84);return{cols,rows,top,bot,tw:W/cols,th:(bot-top)/rows,port}};
+  const tileAt=(x,y)=>{const g=grid();if(y<g.top||y>g.bot||x<0||x>W)return -1;const i=Math.min(g.cols-1,Math.floor(x/g.tw))+Math.min(g.rows-1,Math.floor((y-g.top)/g.th))*g.cols;return i<LIST.length?i:-1};
+  function drawMenu(t){const g=grid(),fs=Math.min(W,H);
+    txt('ARCADE TRASPARENTE',W/2,g.top/2,Math.min(30,fs*.075),NEON,'center',.9,700);
+    LIST.forEach((it,i)=>{const c=i%g.cols,r=Math.floor(i/g.cols),x=c*g.tw+g.tw*.07,y=g.top+r*g.th+g.th*.08,bw=g.tw*.86,bh=g.th*.84,sel=kb()&&menuSel===i;
+      glow(it.c,sel?22:10);ctx.lineWidth=sel?3:1.8;ctx.globalAlpha=sel?1:.7;ctx.strokeRect(x,y,bw,bh);ctx.globalAlpha=1;
+      txt(it.n,x+bw/2,y+bh*.42,Math.min(26,bw*.12),it.c,'center',1,700);txt('Record '+best('neon_'+it.id),x+bw/2,y+bh*.72,Math.min(14,bw*.07),'#fff','center',.5)});
+    const hint='Tocca un gioco · scorri in giù per uscire · '+(mute?'in su: accendi i suoni':'in su: spegni i suoni'),hs=Math.min(14,fs*.036);
+    if(g.port){hint.split(' · ').forEach((l,i,a)=>txt(l,W/2,(g.bot+H)/2+(i-(a.length-1)/2)*hs*1.4,hs,'#fff','center',.45))}else txt(hint,W/2,(g.bot+H)/2,hs,'#fff','center',.45)}
   function drawOverlay(title,lines){ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(0,0,W,H);
     txt(title,W/2,H*.38,Math.min(48,W*.06),NEON,'center',1,700);lines.forEach((l,i)=>txt(l,W/2,H*.52+i*Math.min(28,H*.07),Math.min(17,W*.024),'#fff','center',.7))}
   const kb=()=>document.body.classList.contains('kb');
 
+  let lastCW=0,lastCH=0;
   function frame(t){if(!on)return;const dt=Math.min(.05,(t-last)/1000||0);last=t;
+    if(el.clientWidth!==lastCW||el.clientHeight!==lastCH){lastCW=el.clientWidth;lastCH=el.clientHeight;fit()}
     ctx.setTransform(dp,0,0,dp,0,0);plain();ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);
-    if(H>W*1.05){txt('Gira l\'iPhone in orizzontale',W/2,H/2,22,NEON,'center',.9);if(mode==='play')mode='pause';raf=requestAnimationFrame(frame);return}
     if(mode==='menu')drawMenu(t/1000);
     else{if(mode==='play')G.update(dt);G.draw(t/1000);
-      if(mode==='play'&&helpT>0){helpT-=dt;const fs=Math.min(15,W*.02);ctx.font=`600 ${Math.round(fs)}px Outfit,system-ui,sans-serif`;
+      if(mode==='play'&&helpT>0){helpT-=dt;const fs=Math.min(15,Math.min(W,H)*.04);ctx.font=`600 ${Math.round(fs)}px Outfit,system-ui,sans-serif`;
         const parts=ctx.measureText(G.help).width>W*.92?G.help.split(' · '):[G.help];parts.forEach((l,i)=>txt(l,W/2,H*.93-(parts.length-1-i)*fs*1.35,fs,'#fff','center',Math.min(.75,helpT/1.2)))}
       if(mode==='play'&&G.over){mode='over'}
       if(mode==='pause')drawOverlay('PAUSA',['Tocca per continuare · due dita = pausa','Scorri a sinistra: cambia gioco · in giù: esci · in su: suoni '+(mute?'spenti':'accesi')]);
@@ -833,7 +837,7 @@ const arcade=(()=>{
       else if(mode!=='play'&&ay>60&&ay>ax*1.4)flick(ty>0?'down':'up');
       g0=null};
     el.addEventListener('pointerup',end);el.addEventListener('pointercancel',e=>{pts.delete(e.pointerId);g0=null;multi=false;if(mode==='play')G.up&&G.up()});
-    addEventListener('resize',()=>{if(on)fit()});
+    const refit=()=>{if(on){fit();setTimeout(()=>on&&fit(),250)}};addEventListener('resize',refit);addEventListener('orientationchange',refit);if(window.visualViewport)visualViewport.addEventListener('resize',refit);
     document.addEventListener('visibilitychange',()=>{if(document.hidden&&on)pause();else if(on)keepAwake()});
   }
   async function keepAwake(){try{if(navigator.wakeLock&&!wake){wake=await navigator.wakeLock.request('screen');wake.addEventListener('release',()=>wake=null)}}catch(_){}}
