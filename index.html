@@ -20,13 +20,17 @@ body{font:var(--wtxt) calc(14px*var(--fs)*var(--ft))/1.25 var(--font);-webkit-us
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
 #hud{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:space-between;opacity:var(--bri);transition:opacity .3s;
   padding:max(8px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) 0 max(14px,env(safe-area-inset-left))}
-.strip{display:grid;align-items:start;gap:calc(18px*var(--fs))}
-#top{grid-template-columns:minmax(0,auto) minmax(0,1fr) minmax(0,auto)}
-#bot{grid-template-columns:minmax(0,auto) minmax(0,1fr) minmax(0,auto) auto;align-items:end;
+.strip{display:flex;flex-wrap:wrap;align-items:flex-start;gap:calc(10px*var(--fs)) calc(18px*var(--fs))}
+#top{justify-content:space-between}
+#bot{justify-content:space-between;align-items:flex-end;
   padding:8px 0 max(8px,env(safe-area-inset-bottom))}
 #mid{flex:1}
 .w{min-width:0;text-align:left;max-width:100%}
-.z{display:flex;flex-direction:column;gap:calc(10px*var(--fs));min-width:0}
+.z{display:flex;flex-direction:column;gap:calc(10px*var(--fs));min-width:0;max-width:100%;flex:0 1 auto}
+.z-c{flex:1 1 0;min-width:min(260px,100%)}
+.z.empty{display:none}
+body.edit .z.empty{display:flex}
+#date{white-space:nowrap}
 .z-c{align-items:center}.z-r{align-items:flex-end}.z-r>.w{text-align:right}
 #bot .z{justify-content:flex-end}
 .z-c>#wNews,.z-c>#wTodo{align-self:stretch}
@@ -134,13 +138,15 @@ input[type=range]{accent-color:var(--acc);width:100%}
 #toast.on{opacity:1}
 /* verticale: le strisce si impilano */
 @media (orientation:portrait){
-  #top{grid-template-columns:1fr auto;grid-template-areas:"l r" "c c";row-gap:8px}
-  #z-tl{grid-area:l}#z-tr{grid-area:r}#z-tc{grid-area:c;align-items:flex-start}
-  #bot{grid-template-columns:1fr auto;grid-template-areas:"c c" "l d" "r d";row-gap:10px}
-  #z-bc{grid-area:c;align-items:stretch}#z-bl{grid-area:l}#z-br{grid-area:r;align-items:flex-start}#z-br>.w{text-align:left}#dock{grid-area:d;flex-direction:column}
+  /* in verticale: in alto ora e crypto affiancate, il centro va a capo a tutta larghezza; in basso prima le notizie */
+  #z-tc{order:3;flex:1 1 100%;align-items:flex-start}
+  #z-bc{order:-1;flex:1 1 100%;align-items:stretch}
+  #z-br{align-items:flex-start}#z-br>.w{text-align:left}
+  #dock{flex-direction:column;margin-left:auto}
   #wNews{padding:0}#wTodo{max-width:none}
+  #wWx{flex-wrap:wrap;row-gap:4px}#wxInfo{flex:1 1 220px}
 }
-#arcade{position:fixed;inset:0;z-index:2147483000;background:#000;touch-action:none;display:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#arcade.on{display:block}#arcade canvas{display:block}
+#arcade{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);box-sizing:border-box;position:fixed;inset:0;z-index:2147483000;background:#000;touch-action:none;display:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#arcade.on{display:block}#arcade canvas{display:block}
 </style>
 </head>
 <body>
@@ -215,6 +221,7 @@ function applyLook(){R.style.setProperty('--acc',P.accent);R.style.setProperty('
 let editing=false;
 function applyLayout(){for(const k of P.order){const L=P.layout[k],el=$('#'+WIDGETS[k][0]);if(!el||!L)continue;
     const z=$('#z-'+L.z)||$('#z-tl');z.appendChild(el);el.hidden=!L.on&&!editing;el.classList.toggle('off',!L.on)}
+  for(const z of $$('.z'))z.classList.toggle('empty',![...z.children].some(c=>!c.hidden));
   $('#bot').classList.toggle('empty',['bl','bc','br'].every(z=>![...$('#z-'+z).children].some(c=>!c.hidden)));
   setTimeout(()=>{try{drawCx()}catch(_){}},30)}
 function readOrder(){const o=[];for(const z in ZONES)for(const c of $('#z-'+z).children){const k=Object.keys(WIDGETS).find(k=>WIDGETS[k][0]===c.id);if(k){o.push(k);P.layout[k].z=z}}P.order=o;save()}
@@ -795,7 +802,7 @@ const arcade=(()=>{
       if(mode==='over')drawOverlay('FINE · '+G.score+' PUNTI',['Record '+best(G.id),'Tocca per rigiocare · scorri a sinistra: altri giochi · in giù: esci'])}
     raf=requestAnimationFrame(frame)}
 
-  function fit(){dp=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=Math.round(W*dp);cv.height=Math.round(H*dp);cv.style.width=W+'px';cv.style.height=H+'px'}
+  function fit(){dp=Math.min(2,devicePixelRatio||1);const cs=getComputedStyle(el);W=Math.max(100,el.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight));H=Math.max(100,el.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom));cv.width=Math.round(W*dp);cv.height=Math.round(H*dp);cv.style.width=W+'px';cv.style.height=H+'px'}
 
   /* ---------------- gesti: tutto lo schermo è un pad, niente pulsanti da cercare ---------------- */
   const pts=new Map();let g0=null,multi=false,multiT=0;
@@ -820,7 +827,7 @@ const arcade=(()=>{
       if(multi){if(!pts.size){multi=false;if(performance.now()-multiT<450){if(mode==='play')pause();else if(mode==='pause'){mode='play'}}}g0=null;return}
       if(!g0)return;if(mode==='play')G.up&&G.up();
       const dt=performance.now()-g0.t,tx=e.clientX-g0.x,ty=e.clientY-g0.y,ax=Math.abs(tx),ay=Math.abs(ty);
-      if(g0.moved<16&&dt<400)tap(e.clientX,e.clientY);
+      if(g0.moved<16&&dt<400){const r=cv.getBoundingClientRect();tap(e.clientX-r.left,e.clientY-r.top)}
       else if(dt<320&&ay>50&&ay>ax*1.4)flick(ty>0?'down':'up');
       else if(dt<320&&ax>70&&ax>ay*1.4)flick(tx>0?'right':'left');
       else if(mode!=='play'&&ay>60&&ay>ax*1.4)flick(ty>0?'down':'up');
