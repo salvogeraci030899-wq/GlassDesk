@@ -69,7 +69,7 @@ button,input,textarea{font:inherit;color:inherit}
 /* start menu */
 .menu{position:fixed;left:12px;bottom:calc(68px + env(safe-area-inset-bottom) - var(--off));width:min(560px,calc(100vw - 24px));max-height:calc(100% - 80px - env(safe-area-inset-bottom) - env(safe-area-inset-top));overflow-y:auto;background:var(--glass);border-radius:18px;box-shadow:0 0 0 1px var(--line),0 30px 80px rgba(0,0,0,.8);padding:10px;display:none;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;z-index:99999}
 .menu.on{display:grid}
-.menu h3,.menu .hints,.menu [data-act=closeall]{grid-column:1/-1}
+.menu h3,.menu .hints,.menu [data-act=closeall],.menu [data-act=glass]{grid-column:1/-1}
 .menu h3{margin:6px 10px 4px;font-size:13px;color:var(--dim);font-weight:400}
 @media (max-width:480px){.menu{grid-template-columns:1fr}}
 .mi{display:flex;align-items:center;gap:12px;border:0;background:transparent;border-radius:12px;padding:10px;min-height:48px;cursor:pointer;text-align:left;width:100%}
@@ -222,6 +222,21 @@ input[type=range]{width:100%;height:44px;accent-color:var(--focus);background:tr
 .toast.on{opacity:1}
 @media (max-width:640px){.media,.notes{grid-template-columns:1fr}.plist,.nlist{max-height:30%;border-right:0;border-bottom:1px solid var(--line)}.hello{display:none}.pill .lb{display:none}.burl [data-b=reload],.burl [data-b=new]{display:none}.fopen{grid-template-columns:44px minmax(0,1fr)}.fopen small{grid-column:2}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* modalità trasparente: negli occhiali il nero puro non si vede, quindi tutto ciò che è pieno diventa nero e restano solo contorni, testo e colore */
+:root[data-glass=on]{--glass:#000;--glass2:#000;--field:#000;--barbg:#000;--toastbg:#000;--warnbg:#000;--shadow:transparent;--dim:#aab3c7;--line:color-mix(in srgb,var(--focus) 28%,#000);--sel:color-mix(in srgb,var(--focus) 20%,#000);--hover:color-mix(in srgb,var(--focus) 14%,#000)}
+:root[data-glass=on] #wall{display:none}
+:root[data-glass=on] .win{box-shadow:0 0 0 1px var(--line);transition:opacity .2s,box-shadow .15s}
+:root[data-glass=on] .win.active{box-shadow:0 0 0 1.5px color-mix(in srgb,var(--focus) 75%,#000);opacity:1}
+:root[data-glass=on] .win:not(.active){opacity:var(--fade,.55)}
+:root[data-glass=on] .tb{box-shadow:inset 0 -1px 0 var(--line)}
+:root[data-glass=on] .bar{-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:0 -1px 0 var(--line)}
+:root[data-glass=on] :is(.btn:not(.pri):not(.on),.sbtn:not(.on),.pill:not(.on),.opt:not(.on),.sw:not(.on),.fopen,.btile,.it:not(.cur),.chip){box-shadow:inset 0 0 0 1px var(--line)}
+:root[data-glass=on] :is(.dicon,.mi) .ic{background:#000;box-shadow:inset 0 0 0 1px var(--line)}
+:root[data-glass=on] :is(.menu,.spot,.toast,.bwarn){box-shadow:0 0 0 1px color-mix(in srgb,var(--focus) 45%,#000)}
+:root[data-glass=on] .dicon,:root[data-glass=on] .hello{text-shadow:none}
+:root[data-glass=on] .g2048{background:#000;box-shadow:inset 0 0 0 1px var(--line)}
+:root[data-glass=on] .g2048 div{background:#06080d}
+.sbtn.on{background:var(--focus);color:var(--onacc)}
 </style>
 </head>
 <body>
@@ -235,6 +250,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--focus);background:tr
 <div class="bar" id="bar">
   <button class="start" data-nav data-act="menu">Start</button>
   <button class="sbtn" data-nav data-act="spot" aria-label="Cerca"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 20 20"/></svg></button>
+  <button class="sbtn" data-nav data-act="glass" id="glassBtn" aria-label="Modalità trasparente" title="Modalità trasparente"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16" fill="currentColor"/></svg></button>
   <div class="pills" id="pills"></div>
   <span class="chip" id="tchip" hidden></span>
   <span class="pad" id="pad" title="Controller"></span>
@@ -312,11 +328,12 @@ const WALLS=[
  {id:'sabbia',n:'Sabbia (chiaro)',light:1,v:'linear-gradient(170deg,#faf3e6 0%,#efe0c6 60%,#e6cfa8 100%)'},
  {id:'stelle',n:'Stelle',v:'radial-gradient(1.5px 1.5px at 20% 30%,#fff,transparent),radial-gradient(1px 1px at 70% 20%,#cfe,transparent),radial-gradient(1.5px 1.5px at 40% 70%,#fff,transparent),radial-gradient(1px 1px at 85% 60%,#fdd,transparent),radial-gradient(1px 1px at 10% 85%,#fff,transparent),radial-gradient(1.5px 1.5px at 60% 45%,#def,transparent),radial-gradient(60% 50% at 75% 30%,rgba(60,80,160,.25),transparent),#01020a'}
 ];
-const prefs={wall:store.get('wall','nero'),dim:store.get('wallDim',0),ahMode:store.get('ahMode',store.get('autohide',false)?'on':'land'),autohide:false,theme:store.get('theme','dark'),accent:store.get('accent','#5ee7ff'),clock:store.get('clock','bottom')};
+const prefs={wall:store.get('wall','nero'),dim:store.get('wallDim',0),ahMode:store.get('ahMode',store.get('autohide',false)?'on':'land'),autohide:false,theme:store.get('theme','dark'),accent:store.get('accent','#5ee7ff'),clock:store.get('clock','bottom'),glass:store.get('glass',false),fade:store.get('fade',55)};
 const ACCENTS=[{n:'Ciano',c:'#5ee7ff'},{n:'Blu',c:'#60a5fa'},{n:'Viola',c:'#a78bfa'},{n:'Rosa',c:'#ff8fa3'},{n:'Rosso',c:'#f87171'},{n:'Arancio',c:'#fb923c'},{n:'Giallo',c:'#facc15'},{n:'Verde',c:'#4ade80'},{n:'Menta',c:'#2dd4bf'},{n:'Bianco',c:'#e5e7eb'}];
 const mqDark=matchMedia('(prefers-color-scheme: dark)');
 function applyLook(){
-  const dark=prefs.theme==='dark'||(prefs.theme==='auto'&&mqDark.matches),R=document.documentElement;
+  const R=document.documentElement,dark=prefs.glass||prefs.theme==='dark'||(prefs.theme==='auto'&&mqDark.matches);
+  R.dataset.glass=prefs.glass?'on':'off';R.style.setProperty('--fade',prefs.fade/100);const gb=$('#glassBtn');if(gb)gb.classList.toggle('on',prefs.glass);
   R.dataset.ui=dark?'dark':'light';R.style.setProperty('--focus',prefs.accent);
   const m=prefs.accent.match(/\w\w/g).map(x=>parseInt(x,16)/255).map(v=>v<=.03928?v/12.92:((v+.055)/1.055)**2.4),L=.2126*m[0]+.7152*m[1]+.0722*m[2];
   R.style.setProperty('--onacc',L>.35?'#0b0f17':'#ffffff');
@@ -434,11 +451,13 @@ function renderIcons(){
 }
 function renderMenu(){
   $('#menu').innerHTML='<h3>App</h3>'+ORDER.map(k=>`<button class="mi" data-nav data-open="${k}"><span class="ic">${ICON[k]}</span><span>${esc(APPS[k].title)}<small>${esc(APPS[k].sub)}</small></span></button>`).join('')
+   +`<button class="mi" data-nav data-act="glass"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16" fill="currentColor"/></svg></span><span>${prefs.glass?'Spegni':'Accendi'} modalità trasparente<small>Solo contorni e testo negli occhiali</small></span></button>`
    +`<button class="mi" data-nav data-act="closeall"><span class="ic">✕</span><span>Chiudi tutte le finestre</span></button>`
    +`<div class="hints"><span><kbd>Start</kbd>Menu</span><span><kbd>RB</kbd>Cerca</span><span><kbd>Select</kbd>Cambia finestra</span><span><kbd>Y</kbd>Disposizione</span><span><kbd>X</kbd>Chiudi</span><span><kbd>B</kbd>Indietro</span><span><kbd>⌘K</kbd>Cerca da tastiera</span></div>`;
 }
 function openMenu(){closeSpot();menuOpen=true;showBar(true);renderMenu();$('#menu').classList.add('on');setFocus($('#menu [data-nav]'))}
 function closeMenu(){if(!menuOpen)return;menuOpen=false;$('#menu').classList.remove('on');if(active)focusWin(active,true);else focusDesk();showBar()}
+function setGlass(on){prefs.glass=on;store.set('glass',on);applyLook();toast(on?'Modalità trasparente: vedi solo finestre e testo':'Modalità trasparente spenta');document.dispatchEvent(new Event('glasschange'))}
 function focusDesk(){if(!document.body.classList.contains('kb')){clearFocus();return}const f=$('#icons [data-nav]');f&&setFocus(f)}
 document.addEventListener('click',e=>{
   const o=e.target.closest('[data-open]');if(o){openApp(o.dataset.open);return}
@@ -446,6 +465,7 @@ document.addEventListener('click',e=>{
   if(a.dataset.act==='menu')menuOpen?closeMenu():openMenu();
   if(a.dataset.act==='spot')spotOpen?closeSpot():openSpot();
   if(a.dataset.act==='closeall'){[...wins].forEach(closeWin);closeMenu()}
+  if(a.dataset.act==='glass'){setGlass(!prefs.glass);if(a.closest('#menu'))closeMenu()}
 });
 document.addEventListener('pointerdown',e=>{const n=e.target.closest('[data-nav]');if(n&&!n.closest('#menu')&&!n.closest('#spot')){const w=wins.find(x=>x.el.contains(n));if(w&&w!==active)focusWin(w);setFocus(n)}});
 document.addEventListener('pointerdown',e=>{
@@ -1028,7 +1048,12 @@ function makeLinks(body){
 /* ================= app: impostazioni ================= */
 function makeSettings(body){
   body.innerHTML=`<div class="tabs"><button class="btn on" data-nav data-s="look" data-first>Aspetto</button><button class="btn" data-nav data-s="wall">Sfondo</button><button class="btn" data-nav data-s="bar">Barra</button></div>
-  <div class="spane" data-p="look"><h4>Tema</h4><div class="opts">
+  <div class="spane" data-p="look"><h4>Modalità trasparente</h4><div class="opts">
+   <button class="opt" data-nav data-gl="on"><b>Accesa</b><small>Niente sfondi pieni: negli occhiali restano solo contorni, testo e video</small></button>
+   <button class="opt" data-nav data-gl="off"><b>Spenta</b><small>Finestre di vetro scuro con sfondo a scelta</small></button></div>
+   <label class="rng gfade"><span>Finestre non attive <b class="fv"></b></span><input type="range" class="fade" min="15" max="100" step="5" data-nav aria-label="Visibilità delle finestre non attive"></label>
+   <p class="muted" style="margin:0;font-size:13px;max-width:600px">Con la modalità accesa la finestra che usi resta piena, le altre si attenuano così vedi meglio quello che hai attorno. Si accende e spegne anche dal pulsante col cerchio mezzo pieno nella barra, o dal menu Start.</p>
+   <h4>Tema</h4><div class="opts">
    <button class="opt" data-nav data-th="dark"><b>Scuro</b><small>Finestre nere, ideale negli occhiali</small></button>
    <button class="opt" data-nav data-th="light"><b>Chiaro</b><small>Finestre chiare, per lo schermo dell'iPhone</small></button>
    <button class="opt" data-nav data-th="auto"><b>Automatico</b><small>Segue l'impostazione dell'iPhone</small></button></div>
@@ -1048,7 +1073,7 @@ function makeSettings(body){
    <label class="rng"><span>Posizione della barra in verticale <b class="nv"></b></span><input type="range" class="nudge" min="-60" max="60" step="2" data-nav aria-label="Posizione della barra in verticale"></label>
    <p class="muted" style="margin:0;font-size:13px;max-width:600px">Solo se, con l'iPhone in verticale, la barra resta tagliata o lascia una fascia vuota sotto: sposta finché tocca il bordo. GlassDesk lo corregge già da solo, questo è un ritocco a mano.</p>
    <p class="muted" style="margin:0;font-size:14px;max-width:600px">Con la barra a scomparsa la fai apparire toccando il bordo in basso, portandoci il cursore, o con Start e Select sul controller. Si rinasconde da sola dopo qualche secondo.</p></div>`;
-  const sws=$('.sws',body),rng=$('input[type=range]:not(.nudge)',body),dv=$('.dv',body),nd=$('.nudge',body),nv=$('.nv',body);
+  const sws=$('.sws',body),rng=$('input[type=range]:not(.nudge):not(.fade)',body),fd=$('.fade',body),fv=$('.fv',body),dv=$('.dv',body),nd=$('.nudge',body),nv=$('.nv',body);
   const showN=()=>{const v=store.get('barNudge',0);nd.value=v;nv.textContent=(v>0?'+':'')+v+' px'};showN();
   nd.addEventListener('input',()=>{store.set('barNudge',+nd.value);showN();fixVp()});
   function render(){
@@ -1057,20 +1082,25 @@ function makeSettings(body){
       b.addEventListener('click',()=>{prefs.wall=w.id;store.set('wall',w.id);applyWall();$$('.sw',sws).forEach(x=>x.classList.toggle('on',x===b))});sws.appendChild(b)});
     rng.value=prefs.dim;dv.textContent=prefs.dim+'%';
     $$('[data-ah]',body).forEach(b=>b.classList.toggle('on',b.dataset.ah===prefs.ahMode));
-    $$('[data-th]',body).forEach(b=>b.classList.toggle('on',b.dataset.th===prefs.theme));
+    $$('[data-th]',body).forEach(b=>b.classList.toggle('on',!prefs.glass&&b.dataset.th===prefs.theme));
+    $$('[data-gl]',body).forEach(b=>b.classList.toggle('on',(b.dataset.gl==='on')===prefs.glass));
+    fd.value=prefs.fade;fv.textContent=prefs.fade+'%';$('.gfade',body).style.opacity=prefs.glass?1:.45;
     $$('[data-ck]',body).forEach(b=>b.classList.toggle('on',b.dataset.ck===prefs.clock));
     const ac=$('.accs',body);ac.innerHTML='';ACCENTS.forEach(a=>{const b=h(`<button class="acc${a.c===prefs.accent?' on':''}" data-nav style="--c:${a.c}"></button>`);b.setAttribute('aria-label',a.n);b.title=a.n;
       b.addEventListener('click',()=>{prefs.accent=a.c;store.set('accent',a.c);applyLook();$$('.acc',ac).forEach(x=>x.classList.toggle('on',x===b));toast('Colore: '+a.n)});ac.appendChild(b)});
   }
+  fd.addEventListener('input',()=>{prefs.fade=+fd.value;store.set('fade',prefs.fade);fv.textContent=prefs.fade+'%';applyLook()});
+  document.addEventListener('glasschange',()=>body.isConnected&&render());
   rng.addEventListener('input',()=>{prefs.dim=+rng.value;store.set('wallDim',prefs.dim);dv.textContent=prefs.dim+'%';applyWall()});
   $('input[type=file]',body).addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(f&&await setWallFile(f)){render();toast('Sfondo aggiornato')}});
   body.addEventListener('click',e=>{
     const t=e.target.closest('[data-s]');if(t){$$('[data-s]',body).forEach(b=>b.classList.toggle('on',b===t));$$('.spane',body).forEach(p=>p.hidden=p.dataset.p!==t.dataset.s)}
-    const th=e.target.closest('[data-th]');if(th){prefs.theme=th.dataset.th;store.set('theme',prefs.theme);applyLook();render()}
+    const th=e.target.closest('[data-th]');if(th){prefs.theme=th.dataset.th;store.set('theme',prefs.theme);if(prefs.glass)setGlass(false);applyLook();render()}
+    const gl=e.target.closest('[data-gl]');if(gl){setGlass(gl.dataset.gl==='on');render()}
     const ck=e.target.closest('[data-ck]');if(ck){prefs.clock=ck.dataset.ck;store.set('clock',prefs.clock);applyLook();render()}
     const a=e.target.closest('[data-ah]');if(a){prefs.ahMode=a.dataset.ah;store.set('ahMode',prefs.ahMode);applyBar();render();toast(prefs.ahMode==='off'?'Barra sempre visibile':prefs.ahMode==='land'?'In orizzontale la barra si nasconde: tocca il bordo in basso':'Barra a scomparsa: tocca il bordo in basso')}});
   render();
-  return{onKey(k,f){if((f===rng||f===nd)&&(k==='left'||k==='right')){const st=f===rng?5:2;f.value=+f.value+(k==='right'?st:-st);f.dispatchEvent(new Event('input'));return true}return false}};
+  return{onKey(k,f){if((f===rng||f===nd||f===fd)&&(k==='left'||k==='right')){const st=f===nd?2:5;f.value=+f.value+(k==='right'?st:-st);f.dispatchEvent(new Event('input'));return true}return false}};
 }
 
 /* ================= registry & boot ================= */
