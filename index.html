@@ -142,11 +142,17 @@ input[type=range]{accent-color:var(--acc);width:100%}
 #lockKey.hold{opacity:1}#lockKey.hold .ring{transition:stroke-dashoffset 1s linear;stroke-dashoffset:0}
 /* navigatore */
 #dock button.on{background:var(--acc);color:#000}
-#nav{position:fixed;left:50%;z-index:6;display:flex;align-items:center;gap:calc(14px*var(--fs));max-width:94vw;cursor:pointer;transform:translateX(-50%)}
+#nav{position:fixed;z-index:6;display:flex;align-items:center;gap:calc(14px*var(--fs));max-width:94vw;cursor:pointer}
 #nav[hidden]{display:none}
-#nav.pos-c{top:50%;transform:translate(-50%,-50%)}
-#nav.pos-t{top:30%;transform:translate(-50%,-50%)}
-#nav.pos-b{top:68%;transform:translate(-50%,-50%)}
+/* 9 posizioni: riga (in alto sotto i widget, centro, in basso) × colonna (sinistra, centro, destra) */
+#nav.r-t{top:30%}#nav.r-c{top:50%}#nav.r-b{top:68%}
+#nav.k-c{left:50%;transform:translate(-50%,-50%)}
+#nav.k-l{left:max(16px,env(safe-area-inset-left));transform:translateY(-50%)}
+#nav.k-r{right:max(16px,env(safe-area-inset-right));transform:translateY(-50%);flex-direction:row-reverse;text-align:right}
+#nav.k-r #navBar{margin-left:auto}
+.npick{display:inline-grid;grid-template-columns:repeat(3,34px);gap:4px;vertical-align:middle}
+.npick button{width:34px;height:24px;border-radius:6px;box-shadow:inset 0 0 0 1px var(--line);font-size:12px}
+.npick button.on{background:var(--acc);color:#000}
 #navArrow{flex:none;width:calc(92px*var(--fs));height:calc(92px*var(--fs));color:var(--acc);filter:drop-shadow(0 0 6px var(--acc))}
 #navArrow svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:9;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
 #navArrow polygon{fill:currentColor;stroke:none}
@@ -486,7 +492,8 @@ function endDrag(e){if(!drag||e.pointerId!==drag.id)return;const d=drag;drag=nul
 document.addEventListener('pointerup',endDrag);document.addEventListener('pointercancel',e=>{if(drag&&drag.g)drag.g.remove();if(drag)drag.w.style.opacity='';drag=null});
 
 /* ---------- navigatore a piedi: frecce davanti agli occhi, senza mappa ---------- */
-const NAVP=Object.assign({voice:true,vibe:true,mini:true,pos:'c',favs:[],recent:[]},store.get('navp',{}));
+const NAVP=Object.assign({voice:true,vibe:true,mini:true,pos:'cc',favs:[],recent:[]},store.get('navp',{}));
+if(!/^[tcb][lcr]$/.test(NAVP.pos))NAVP.pos=({t:'tc',c:'cc',b:'bc'})[NAVP.pos]||'cc';
 const saveNavP=()=>store.set('navp',NAVP);
 let NV=null,lastFix=null,moveRef=null,geoWatch=null,nvResults=[];
 const toRad=d=>d*Math.PI/180;
@@ -612,7 +619,7 @@ function arrowSvg(kind,exit,ang){
     body=`<path d="M50 94 V54 L${ex.toFixed(1)} ${ey.toFixed(1)}"/>${head(ex,ey,a)}`;if(kind==='stairs')body+=`<path d="M70 92 h8 v-7 h8 v-7" stroke-width="5"/>`}
   return`<svg viewBox="0 0 100 100" class="${kind}">${body}</svg>`}
 function drawNav(){const el=$('#nav'),b=$('#bNav');b.classList.toggle('on',!!NV);
-  if(!NV){el.hidden=true;return}el.hidden=false;el.className='pos-'+NAVP.pos;$('#navMini').hidden=true;
+  if(!NV){el.hidden=true;return}el.hidden=false;el.className='r-'+NAVP.pos[0]+' k-'+NAVP.pos[1];$('#navMini').hidden=true;
   const A=$('#navArrow'),D=$('#navDist'),S=$('#navStreet'),T=$('#navThen'),F=$('#navFoot'),bar=$('#navBar i');
   const set=(svg,d,s,t)=>{if(A._k!==svg){A.innerHTML=svg;A._k=svg}D.textContent=d;S.textContent=s;T.textContent=t||''};
   const rt=NV.route;el.classList.toggle('off',false);el.classList.toggle('near',false);bar.style.width='0';
@@ -639,7 +646,8 @@ function drawMini(){const cv=$('#navMini'),rt=NV&&NV.route;if(!NAVP.mini||!rt||!
   const P=q=>{const dx=(q.lon-u.lon)*k,dy=(q.lat-u.lat)*K;return[cx+(dx*Math.cos(h)-dy*Math.sin(h))*sc,cy-(dy*Math.cos(h)+dx*Math.sin(h))*sc]};
   const acc=getComputedStyle(R).getPropertyValue('--acc').trim()||'#5ee7ff';
   x.save();x.beginPath();x.arc(S/2,S/2,S/2-1,0,7);x.clip();x.lineCap='round';x.lineJoin='round';
-  const seg=(from,to,col,w,blur)=>{x.beginPath();let st=false;for(let i=0;i<rt.pts.length;i++){if(rt.cum[i]<from-30||rt.cum[i]>to+30)continue;const [a,b]=P(rt.pts[i]);st?x.lineTo(a,b):x.moveTo(a,b);st=true}
+  const seg=(from,to,col,w,blur)=>{x.beginPath();let i0=0,i1=rt.pts.length-1;for(let i=0;i<rt.pts.length;i++){if(rt.cum[i]<=from)i0=i;if(rt.cum[i]>=to){i1=i;break}}
+    for(let i=i0;i<=i1;i++){const [a,b]=P(rt.pts[i]);i===i0?x.moveTo(a,b):x.lineTo(a,b)}
     x.strokeStyle=col;x.lineWidth=w;x.shadowColor=col;x.shadowBlur=blur;x.stroke()};
   seg(NV.s-120,NV.s,'rgba(255,255,255,.25)',3,0);seg(NV.s,NV.s+220,acc,4,6);
   const m=rt.man[NV.ni];if(m){const [a,b]=P(rt.pts[Math.min(m.idx,rt.pts.length-1)]);x.shadowBlur=0;x.fillStyle='#fff';x.beginPath();x.arc(a,b,3.5,0,7);x.fill()}
@@ -659,7 +667,7 @@ function placeRow(it,i,act,extra){const d=lastFix?' · '+fmtD(hav(lastFix,it)):'
 function renderNavPanel(h,b){
   const tg=(k,n)=>`<button class="b ${NAVP[k]?'on':''}" data-nv="tg" data-k="${k}">${n}</button>`;
   const opts=`<div class="lbl">Opzioni</div><div class="row">${tg('voice','Voce negli AirPods')}${tg('vibe','Vibrazione alle svolte')}${tg('mini','Mini percorso')}</div>
-    <div class="row"><span class="dim">Frecce:</span>${[['t','In alto'],['c','Al centro'],['b','In basso']].map(([k,n])=>`<button class="b ${NAVP.pos===k?'on':''}" data-nv="pos" data-k="${k}">${n}</button>`).join('')}</div>`;
+    <div class="row"><span class="dim">Posizione delle frecce:</span><span class="npick">${['tl','tc','tr','cl','cc','cr','bl','bc','br'].map(k=>`<button class="${NAVP.pos===k?'on':''}" data-nv="pos" data-k="${k}" aria-label="${k}">${({tl:'↖',tc:'↑',tr:'↗',cl:'←',cc:'•',cr:'→',bl:'↙',bc:'↓',br:'↘'})[k]}</button>`).join('')}</span></div>`;
   if(NV){h.textContent='Navigazione';const rt=NV.route;
     b.innerHTML=`<div style="font-size:1.1em;font-weight:600">→ ${esc(NV.dest.n)}</div>
       <div class="dim">${rt?`${fmtD(NV.remain||rt.total)} · ${Math.max(1,Math.round((NV.remain||rt.total)*rt.pace/60))} min · ${rt.src}`:'Calcolo…'}</div>
