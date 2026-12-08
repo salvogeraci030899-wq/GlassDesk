@@ -140,6 +140,31 @@ input[type=range]{accent-color:var(--acc);width:100%}
 #lockKey svg{grid-area:1/1;width:58%;height:58%;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #lockKey .ring{width:118%;height:118%;transform:rotate(-90deg);stroke-width:2.5;stroke-dasharray:113.1;stroke-dashoffset:113.1}
 #lockKey.hold{opacity:1}#lockKey.hold .ring{transition:stroke-dashoffset 1s linear;stroke-dashoffset:0}
+/* navigatore */
+#dock button.on{background:var(--acc);color:#000}
+#nav{position:fixed;left:50%;z-index:6;display:flex;align-items:center;gap:calc(14px*var(--fs));max-width:94vw;cursor:pointer;transform:translateX(-50%)}
+#nav[hidden]{display:none}
+#nav.pos-c{top:50%;transform:translate(-50%,-50%)}
+#nav.pos-t{top:30%;transform:translate(-50%,-50%)}
+#nav.pos-b{top:68%;transform:translate(-50%,-50%)}
+#navArrow{flex:none;width:calc(92px*var(--fs));height:calc(92px*var(--fs));color:var(--acc);filter:drop-shadow(0 0 6px var(--acc))}
+#navArrow svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:9;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
+#navArrow polygon{fill:currentColor;stroke:none}
+#navArrow svg.arrive{stroke-width:7}
+#navTxt{min-width:0}
+#navDist{font-family:var(--fontnum);font-size:calc(2.6em*var(--fn)/var(--ft));font-weight:var(--wbig);line-height:1}
+#navStreet{font-size:1.2em;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:52vw;margin-top:3px}
+#navThen{color:var(--dim);font-size:.92em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:52vw}
+#navBar{height:3px;border-radius:2px;background:color-mix(in srgb,var(--acc) 22%,transparent);margin-top:6px;overflow:hidden;max-width:52vw}
+#navBar i{display:block;height:100%;width:0;background:var(--acc);transition:width .4s}
+#navFoot{font-size:.8em;color:var(--dim);margin-top:4px;white-space:nowrap}
+#navMini{flex:none;width:calc(96px*var(--fs));height:calc(96px*var(--fs))}
+#navMini[hidden]{display:none}
+#nav.near #navArrow{animation:navp .7s ease-in-out infinite}
+@keyframes navp{50%{transform:scale(1.08)}}
+#nav.off #navArrow{color:var(--dn);filter:drop-shadow(0 0 6px var(--dn))}
+#nav.off #navDist{color:var(--dn)}
+@media (orientation:portrait){#navStreet,#navThen,#navBar{max-width:58vw}#navMini{display:none}}
 #toast{position:fixed;left:50%;top:42%;transform:translate(-50%,-50%);padding:8px 16px;border-radius:12px;border:1px solid var(--line);background:#000;opacity:0;transition:opacity .3s;pointer-events:none;z-index:40;font-size:.95em}
 #toast.on{opacity:1}
 /* verticale: le strisce si impilano */
@@ -172,12 +197,14 @@ input[type=range]{accent-color:var(--acc);width:100%}
     <div class="z z-c" id="z-bc"><section class="w" id="wNews"><div id="nwHead"><span class="k" id="nwSrc">Notizie</span><span class="faint" id="nwMeta"></span></div><div id="nwT" class="dim">In arrivo…</div></section></div>
     <div class="z z-r" id="z-br"><section class="w" id="wTodo"><div class="k" id="tdK">Promemoria</div><div id="tdList"></div></section></div>
     <nav id="dock">
+      <button id="bNav" aria-label="Navigatore"><svg viewBox="0 0 24 24"><path d="M4 11.5 20 4l-7.5 16-1.8-6.7z"/></svg></button>
       <button id="bLock" aria-label="Blocca il touch"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></button>
       <button id="bArc" aria-label="Arcade"><svg viewBox="0 0 24 24"><path d="M7 8h10a4 4 0 0 1 4 4v1.5a3 3 0 0 1-5.4 1.8L14.5 14h-5l-1.1 1.3A3 3 0 0 1 3 13.5V12a4 4 0 0 1 4-4z"/><path d="M7.5 10.5v3M6 12h3M15.5 11.5h.01M17.5 12.8h.01"/></svg></button>
       <button id="bSet" aria-label="Impostazioni"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
     </nav>
   </footer>
 </div>
+<div id="nav" hidden><div id="navArrow"></div><div id="navTxt"><div id="navDist"></div><div id="navStreet"></div><div id="navThen"></div><div id="navBar"><i></i></div><div id="navFoot"></div></div><canvas id="navMini"></canvas></div>
 <div id="panel" hidden><div class="pbox"><div class="phd"><h2></h2><button class="x" data-close aria-label="Chiudi">✕</button></div><div class="pbody"></div></div></div>
 <div id="lockLayer" hidden><button id="lockKey" aria-label="Tieni premuto per sbloccare"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><svg class="ring" viewBox="0 0 40 40"><circle cx="20" cy="20" r="18"/></svg></button></div>
 <div id="alert" hidden><div><b></b><span>Tocca per chiudere</span></div></div>
@@ -371,6 +398,7 @@ function renderPanel(){const p=$('#panel'),h=$('h2',p),b=$('.pbody',p);
       <div>${l.map(x=>`<div class="item ${x.done?'done':''}"><button class="chk" data-d="chk" data-id="${x.id}">${x.done?'✓':''}</button><div class="t">${esc(x.t)}${x.at?` <span class="dim">· ${whenTxt(x.at)}</span>`:''}</div><button class="x" data-d="del" data-id="${x.id}" aria-label="Elimina">✕</button></div>`).join('')||'<p class="faint">Nessun promemoria.</p>'}</div>
       ${TD.some(x=>x.done)?'<div class="row"><button class="b" data-d="clear">Togli i completati</button></div>':''}`;
     setTimeout(()=>{const i=$('#tdIn');i&&i.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addTodo()}})})}
+  else if(panelKind==='nav'){renderNavPanel(h,b)}
   else if(panelKind==='set'){h.textContent='Impostazioni';
     b.innerHTML=`<div class="lbl">Widget</div>
       ${P.order.map(k=>`<div class="wrow"><span class="n">${WIDGETS[k][1]}</span><span class="zpick">${Object.entries(ZONES).map(([z,a])=>`<button class="${P.layout[k].z===z?'on':''}" data-wz="${k}:${z}" aria-label="${a}">${a}</button>`).join('')}</span><button class="b ${P.layout[k].on?'on':''}" data-won="${k}" style="min-width:74px">${P.layout[k].on?'Attivo':'Spento'}</button></div>`).join('')}
@@ -456,6 +484,215 @@ function endDrag(e){if(!drag||e.pointerId!==drag.id)return;const d=drag;drag=nul
   const before=[...z.children].find(c=>c!==d.w&&!c.hidden&&(()=>{const r=c.getBoundingClientRect();return e.clientY<r.top+r.height/2})());
   z.insertBefore(d.w,before||null);readOrder();applyLayout()}
 document.addEventListener('pointerup',endDrag);document.addEventListener('pointercancel',e=>{if(drag&&drag.g)drag.g.remove();if(drag)drag.w.style.opacity='';drag=null});
+
+/* ---------- navigatore a piedi: frecce davanti agli occhi, senza mappa ---------- */
+const NAVP=Object.assign({voice:true,vibe:true,mini:true,pos:'c',favs:[],recent:[]},store.get('navp',{}));
+const saveNavP=()=>store.set('navp',NAVP);
+let NV=null,lastFix=null,moveRef=null,geoWatch=null,nvResults=[];
+const toRad=d=>d*Math.PI/180;
+function hav(a,b){const r=6371000,dLat=toRad(b.lat-a.lat),dLon=toRad(b.lon-a.lon);const h=Math.sin(dLat/2)**2+Math.cos(toRad(a.lat))*Math.cos(toRad(b.lat))*Math.sin(dLon/2)**2;return 2*r*Math.asin(Math.min(1,Math.sqrt(h)))}
+function bearing(a,b){const y=Math.sin(toRad(b.lon-a.lon))*Math.cos(toRad(b.lat)),x=Math.cos(toRad(a.lat))*Math.sin(toRad(b.lat))-Math.sin(toRad(a.lat))*Math.cos(toRad(b.lat))*Math.cos(toRad(b.lon-a.lon));return(Math.atan2(y,x)*180/Math.PI+360)%360}
+function decode6(str){let i=0,lat=0,lon=0;const out=[];while(i<str.length){let b,sh=0,r=0;do{b=str.charCodeAt(i++)-63;r|=(b&31)<<sh;sh+=5}while(b>=32);lat+=(r&1)?~(r>>1):(r>>1);
+  sh=0;r=0;do{b=str.charCodeAt(i++)-63;r|=(b&31)<<sh;sh+=5}while(b>=32);lon+=(r&1)?~(r>>1):(r>>1);out.push({lat:lat/1e6,lon:lon/1e6})}return out}
+const roundM=m=>m>=100?Math.round(m/10)*10:Math.max(0,Math.round(m/5)*5);
+const fmtD=m=>m>=1000?(m/1000).toLocaleString('it-IT',{maximumFractionDigits:1})+' km':roundM(m)+' m';
+const fmtDv=m=>m>=1000?(m/1000).toLocaleString('it-IT',{maximumFractionDigits:1}).replace(',',' virgola ')+' chilometri':roundM(m)+' metri';
+const lc=s=>s?s.charAt(0).toLowerCase()+s.slice(1):'';
+/* tipi di manovra di Valhalla → frecce */
+const VT={1:'depart',2:'depart',3:'depart',4:'arrive',5:'arrive',6:'arrive',7:'straight',8:'straight',9:'slight-right',10:'right',11:'sharp-right',12:'uturn',13:'uturn',
+  14:'sharp-left',15:'left',16:'slight-left',17:'straight',18:'slight-right',19:'slight-left',20:'slight-right',21:'slight-left',22:'straight',23:'slight-right',24:'slight-left',
+  25:'straight',26:'roundabout',37:'slight-right',38:'slight-left',39:'straight',40:'stairs',41:'stairs',42:'straight',43:'straight'};
+const KTXT={left:'Gira a sinistra',right:'Gira a destra','slight-left':'Tieni la sinistra','slight-right':'Tieni la destra','sharp-left':'Svolta stretta a sinistra',
+  'sharp-right':'Svolta stretta a destra',straight:'Prosegui dritto',uturn:'Torna indietro',roundabout:'Alla rotonda',arrive:'Destinazione',depart:'Parti',stairs:'Prendi le scale'};
+const KGL={left:'↰',right:'↱','slight-left':'↖','slight-right':'↗','sharp-left':'↙','sharp-right':'↘',straight:'↑',uturn:'↶',roundabout:'⟳',arrive:'⚑',depart:'↑',stairs:'⇡'};
+const KANG={straight:0,depart:0,stairs:0,'slight-right':40,right:90,'sharp-right':135,'slight-left':-40,left:-90,'sharp-left':-135};
+
+async function routeValhalla(a,b){
+  const q={locations:[{lat:a.lat,lon:a.lon},{lat:b.lat,lon:b.lon}],costing:'pedestrian',directions_options:{units:'kilometers',language:'it-IT'},id:'glassdesk'};
+  const j=await(await fetch('https://valhalla1.openstreetmap.de/route?json='+encodeURIComponent(JSON.stringify(q)))).json();
+  if(!j.trip||!j.trip.legs)throw new Error(j.error||'nessun percorso');
+  const leg=j.trip.legs[0],pts=decode6(leg.shape);
+  const man=leg.maneuvers.filter(m=>m.type!==27).map(m=>({kind:VT[m.type]||'straight',idx:m.begin_shape_index,text:m.instruction||'',
+    street:(m.street_names||m.begin_street_names||[]).join(', '),exit:m.roundabout_exit_count||0,
+    alert:m.verbal_transition_alert_instruction||m.verbal_pre_transition_instruction||m.instruction||'',pre:m.verbal_pre_transition_instruction||m.instruction||''}));
+  return{pts,man,secs:j.trip.summary.time,src:'Valhalla'}}
+async function routeOSRM(a,b){
+  const j=await(await fetch(`https://routing.openstreetmap.de/routed-foot/route/v1/foot/${a.lon},${a.lat};${b.lon},${b.lat}?overview=full&geometries=geojson&steps=true`)).json();
+  if(!j.routes||!j.routes.length)throw new Error('nessun percorso');
+  const rt=j.routes[0],pts=rt.geometry.coordinates.map(c=>({lat:c[1],lon:c[0]}));let last=0;
+  const MOD={left:'left',right:'right','slight left':'slight-left','slight right':'slight-right','sharp left':'sharp-left','sharp right':'sharp-right',uturn:'uturn',straight:'straight'};
+  const man=rt.legs[0].steps.map(st=>{const mm=st.maneuver,loc={lat:mm.location[1],lon:mm.location[0]};let best=last,bd=1e9;
+    for(let i=last;i<pts.length;i++){const d=hav(pts[i],loc);if(d<bd){bd=d;best=i}if(d>bd+300)break}last=best;
+    const kind=mm.type==='depart'?'depart':mm.type==='arrive'?'arrive':(mm.type==='roundabout'||mm.type==='rotary')?'roundabout':(MOD[mm.modifier]||'straight');
+    const street=st.name||'';
+    const text=kind==='roundabout'?`Alla rotonda prendi la ${mm.exit||1}ª uscita${street?' su '+street:''}`:kind==='arrive'?'Sei arrivato a destinazione':kind==='depart'?(street?'Cammina su '+street:'Parti'):KTXT[kind]+(street?' su '+street:'');
+    return{kind,idx:best,text,street,exit:mm.exit||0,alert:text,pre:text}});
+  return{pts,man,secs:rt.duration,src:'OSRM'}}
+function prep(rt){rt.cum=[0];for(let i=1;i<rt.pts.length;i++)rt.cum[i]=rt.cum[i-1]+hav(rt.pts[i-1],rt.pts[i]);
+  rt.total=rt.cum[rt.cum.length-1]||0;rt.man.forEach(m=>{m.pos=rt.cum[Math.min(m.idx,rt.cum.length-1)]||0});
+  rt.pace=rt.secs&&rt.total?Math.min(1.2,Math.max(.55,rt.secs/rt.total)):.75}
+/* proietta la posizione sul percorso: distanza dal percorso e metri già fatti */
+function project(rt,p,fromS){const k=Math.cos(toRad(p.lat))*111320,K=110540;let best={d:1e9,s:0,seg:0,pt:p};
+  for(let i=0;i<rt.pts.length-1;i++){if(fromS!=null&&(rt.cum[i+1]<fromS-40||rt.cum[i]>fromS+400))continue;
+    const a=rt.pts[i],b=rt.pts[i+1],ax=(a.lon-p.lon)*k,ay=(a.lat-p.lat)*K,dx=(b.lon-a.lon)*k,dy=(b.lat-a.lat)*K,L2=dx*dx+dy*dy;
+    let t=L2?-(ax*dx+ay*dy)/L2:0;t=Math.max(0,Math.min(1,t));const d=Math.hypot(ax+dx*t,ay+dy*t);
+    if(d<best.d)best={d,s:rt.cum[i]+(rt.cum[i+1]-rt.cum[i])*t,seg:i,pt:{lat:a.lat+(b.lat-a.lat)*t,lon:a.lon+(b.lon-a.lon)*t}}}
+  return best}
+function navHeading(){const p=lastFix;if(p&&p.head!=null&&Date.now()-p.headT<20000)return p.head;
+  const rt=NV&&NV.route;if(rt&&NV.pr){const i=Math.min(NV.pr.seg,rt.pts.length-2);if(i>=0)return bearing(rt.pts[i],rt.pts[i+1])}return null}
+
+/* voce negli AirPods e vibrazione */
+let itVoice=null;
+function say(t){if(!NAVP.voice||!t||!window.speechSynthesis)return;try{if(!itVoice)itVoice=speechSynthesis.getVoices().find(v=>/^it/i.test(v.lang))||null;
+  if(speechSynthesis.pending)speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='it-IT';if(itVoice)u.voice=itVoice;u.rate=1.03;speechSynthesis.speak(u)}catch(_){}}
+let hapEl=null;
+function buzz(n=1){if(!NAVP.vibe)return;try{if(navigator.vibrate){navigator.vibrate(Array.from({length:n*2-1},(_,i)=>i%2?120:60));return}
+  if(!hapEl){const i=document.createElement('input');i.type='checkbox';i.setAttribute('switch','');i.id='navHap';i.style.cssText='position:fixed;left:-99px;opacity:0;pointer-events:none';
+    hapEl=document.createElement('label');hapEl.htmlFor='navHap';hapEl.style.cssText='position:fixed;left:-99px;opacity:0;pointer-events:none';document.body.append(i,hapEl)}
+  for(let k=0;k<n;k++)setTimeout(()=>hapEl.click(),k*220)}catch(_){}}
+
+/* GPS */
+function onFix(pos){const c=pos.coords,p={lat:c.latitude,lon:c.longitude,acc:c.accuracy||50,t:Date.now()};
+  if(c.heading!=null&&!isNaN(c.heading)&&(c.speed||0)>.6){p.head=c.heading;p.headT=p.t}
+  else if(moveRef&&hav(moveRef,p)>6&&p.acc<35){p.head=bearing(moveRef,p);p.headT=p.t}
+  else if(lastFix&&lastFix.head!=null){p.head=lastFix.head;p.headT=lastFix.headT}
+  if(!moveRef||hav(moveRef,p)>6)moveRef=p;
+  lastFix=p;if(NV)navUpdate()}
+function ensureGeo(){if(geoWatch!=null||!navigator.geolocation)return;
+  geoWatch=navigator.geolocation.watchPosition(onFix,e=>{if(e.code===1){toast('Posizione non permessa: attivala per Safari in Impostazioni › Privacy › Localizzazione');stopNav()}},
+    {enableHighAccuracy:true,maximumAge:2000,timeout:30000})}
+function stopGeo(){if(geoWatch!=null){navigator.geolocation.clearWatch(geoWatch);geoWatch=null}}
+function waitFix(ms){return new Promise(res=>{const t0=Date.now();const ok=()=>lastFix&&Date.now()-lastFix.t<15000;if(ok())return res(lastFix);
+  const iv=setInterval(()=>{if(ok()){clearInterval(iv);res(lastFix)}else if(Date.now()-t0>ms){clearInterval(iv);res(null)}},300)})}
+
+/* avvio, ricalcolo, arrivo */
+async function startNav(dest,resume){
+  if(!resume){NAVP.recent=[dest,...NAVP.recent.filter(r=>hav(r,dest)>20)].slice(0,6);saveNavP();say('Calcolo il percorso')}
+  NV={dest,s:0,spoken:{},lastRe:0,rid:0,route:null,off:0};store.set('navActive',{dest,t:Date.now()});
+  closePanel();ensureGeo();drawNav();
+  const p=await waitFix(25000);if(!NV||NV.dest!==dest)return;
+  if(!p){NV.err='GPS non disponibile';drawNav();return}
+  await loadRoute(!resume)}
+async function loadRoute(first){if(!NV||!lastFix)return;NV.rerouting=true;NV.lastRe=Date.now();drawNav();let rt=null;
+  try{rt=await routeValhalla(lastFix,NV.dest)}catch(_){try{rt=await routeOSRM(lastFix,NV.dest)}catch(_){}}
+  if(!NV)return;NV.rerouting=false;
+  if(!rt||rt.pts.length<2){NV.err='Percorso non trovato · riprovo';drawNav();setTimeout(()=>{if(NV&&!NV.route)loadRoute(first)},15000);return}
+  prep(rt);rt.id=++NV.rid;NV.route=rt;NV.s=0;NV.off=0;NV.spoken={};NV.err=null;NV.lastRe=Date.now();
+  if(first){const d0=rt.man[0];say(`Percorso a piedi di ${fmtDv(rt.total)}, circa ${Math.max(1,Math.round(rt.total*rt.pace/60))} minuti. ${d0&&d0.kind==='depart'?d0.pre:''}`)}
+  else say('Percorso ricalcolato');
+  navUpdate()}
+function stopNav(){NV=null;store.set('navActive',null);stopGeo();try{speechSynthesis.cancel()}catch(_){}drawNav();if(panelKind==='nav')renderPanel()}
+function arrive(){if(NV.arrived)return;NV.arrived=true;say('Sei arrivato a destinazione');buzz(3);drawNav();setTimeout(()=>{if(NV&&NV.arrived)stopNav()},12000)}
+
+function navUpdate(){const rt=NV&&NV.route,p=lastFix;if(!rt||!p||NV.arrived){drawNav();return}
+  let pr=project(rt,p,NV.s);const g=project(rt,p,null);if(g.d<pr.d-15)pr=g;NV.pr=pr;
+  const tol=Math.max(25,Math.min(60,p.acc*1.5));
+  if(pr.d>tol&&p.acc<80){NV.off++;if(NV.off>=3&&!NV.rerouting&&Date.now()-NV.lastRe>12000)loadRoute(false)}
+  else{NV.off=0;NV.s=pr.s}
+  const remain=Math.max(0,rt.total-NV.s);NV.remain=remain;
+  if(remain<15||hav(p,NV.dest)<12){arrive();return}
+  let ni=rt.man.findIndex(m=>m.kind!=='depart'&&m.pos>NV.s+4);if(ni<0)ni=rt.man.length-1;NV.ni=ni;
+  const m=rt.man[ni];NV.dist=Math.max(0,m.pos-NV.s);
+  if(!NV.off)prompts(m,NV.dist);
+  drawNav();if(panelKind==='nav'&&Date.now()-(NV.panelT||0)>2500){NV.panelT=Date.now();renderPanel()}}
+function prompts(m,dist){const key=NV.route.id+':'+NV.ni,sp=NV.spoken[key]||(NV.spoken[key]={});const near=Math.max(18,Math.min(35,(lastFix.acc||10)+10));
+  if(m.kind==='arrive'){if(!sp.a&&dist<120&&dist>near){sp.a=1;say(`Tra ${fmtDv(dist)}, arrivo a destinazione`)}return}
+  if(!sp.first){sp.first=1;if(dist>near+25){say(`Tra ${fmtDv(dist)}, ${lc(m.alert)}`);if(dist>250)sp.wantMid=1}else{sp.near=1;say(m.pre);buzz(m.kind.includes('right')?2:1)}return}
+  if(sp.wantMid&&!sp.mid&&dist<130&&dist>near+25){sp.mid=1;say(`Tra ${fmtDv(dist)}, ${lc(m.alert)}`)}
+  if(!sp.near&&dist<=near){sp.near=1;say(m.pre);buzz(m.kind.includes('right')?2:1)}}
+
+/* disegno: freccia grande, distanza, via, poi riepilogo */
+function arrowSvg(kind,exit,ang){
+  const head=(x,y,a)=>{const r=toRad(a),ux=Math.sin(r),uy=-Math.cos(r),px=-uy,py=ux;return`<polygon points="${x+ux*13},${y+uy*13} ${x+px*12},${y+py*12} ${x-px*12},${y-py*12}"/>`};
+  let body='';
+  if(kind==='arrive')body=`<path d="M50 90 C50 90 26 62 26 44 A24 24 0 0 1 74 44 C74 62 50 90 50 90Z"/><circle cx="50" cy="44" r="8"/>`;
+  else if(kind==='uturn')body=`<path d="M62 92 V46 A15 15 0 0 0 32 46 V66"/>${head(32,70,180)}`;
+  else if(kind==='roundabout')body=`<path d="M50 94 V64"/><circle cx="50" cy="44" r="17"/><path d="M62 32 L72 22"/>${head(74,20,45)}<text x="50" y="51" text-anchor="middle" font-size="20" stroke="none" fill="currentColor" font-weight="700">${exit||''}</text>`;
+  else{const a=ang!=null?ang:(KANG[kind]||0),r=toRad(a),L=34,ex=50+Math.sin(r)*L,ey=54-Math.cos(r)*L;
+    body=`<path d="M50 94 V54 L${ex.toFixed(1)} ${ey.toFixed(1)}"/>${head(ex,ey,a)}`;if(kind==='stairs')body+=`<path d="M70 92 h8 v-7 h8 v-7" stroke-width="5"/>`}
+  return`<svg viewBox="0 0 100 100" class="${kind}">${body}</svg>`}
+function drawNav(){const el=$('#nav'),b=$('#bNav');b.classList.toggle('on',!!NV);
+  if(!NV){el.hidden=true;return}el.hidden=false;el.className='pos-'+NAVP.pos;$('#navMini').hidden=true;
+  const A=$('#navArrow'),D=$('#navDist'),S=$('#navStreet'),T=$('#navThen'),F=$('#navFoot'),bar=$('#navBar i');
+  const set=(svg,d,s,t)=>{if(A._k!==svg){A.innerHTML=svg;A._k=svg}D.textContent=d;S.textContent=s;T.textContent=t||''};
+  const rt=NV.route;el.classList.toggle('off',false);el.classList.toggle('near',false);bar.style.width='0';
+  if(NV.arrived){set(arrowSvg('arrive'),'Arrivato',NV.dest.n,'');F.textContent='';return}
+  if(!lastFix){set(arrowSvg('straight'),'···','Cerco il GPS…','Esci all\'aperto per un segnale migliore');F.textContent='→ '+NV.dest.n;return}
+  if(NV.rerouting||!rt){set(arrowSvg('straight'),'···',NV.err||'Calcolo il percorso…','');F.textContent='→ '+NV.dest.n;return}
+  const eta=new Date(Date.now()+NV.remain*rt.pace*1000);
+  F.textContent=`${fmtD(NV.remain)} · ${Math.max(1,Math.round(NV.remain*rt.pace/60))} min · arrivo ${hm(eta)}${lastFix.acc>40?' · GPS debole':''}`;
+  if(NV.off&&NV.pr){const h=navHeading(),br=bearing(lastFix,NV.pr.pt),ang=h==null?0:((br-h+540)%360)-180;
+    el.classList.add('off');set(arrowSvg('straight').replace('<svg ',`<svg style="transform:rotate(${Math.round(ang/5)*5}deg)" `),fmtD(NV.pr.d),'Torna sul percorso',NV.off>=3?'Se serve ricalcolo da solo':'');return}
+  const m=rt.man[NV.ni];
+  if(NV.s<15&&rt.man[0]&&rt.man[0].kind==='depart'&&NV.ni<=1){const d0=rt.man[0];
+    set(arrowSvg('straight'),fmtD(NV.dist),d0.street||'Parti',`${KGL[m.kind]||''} poi ${lc(m.text)}`);return}
+  const nx=rt.man[NV.ni+1];let then='';if(nx&&nx.pos-m.pos<70&&m.kind!=='arrive')then=`poi ${KGL[nx.kind]||''} ${nx.street||KTXT[nx.kind]}`;
+  const label=m.kind==='arrive'?NV.dest.n:m.kind==='roundabout'?`${m.exit?m.exit+'ª uscita':'Rotonda'}${m.street?' · '+m.street:''}`:(m.street||KTXT[m.kind]);
+  set(arrowSvg(m.kind,m.exit),fmtD(NV.dist),label,then);
+  if(NV.dist<150)bar.style.width=Math.round((1-NV.dist/150)*100)+'%';
+  el.classList.toggle('near',NV.dist<35);
+  drawMini()}
+function drawMini(){const cv=$('#navMini'),rt=NV&&NV.route;if(!NAVP.mini||!rt||!lastFix||NV.off){cv.hidden=true;return}cv.hidden=false;
+  const S=cv.clientWidth||96,dp=devicePixelRatio||1;if(cv.width!==Math.round(S*dp)){cv.width=cv.height=Math.round(S*dp)}
+  const x=cv.getContext('2d');x.setTransform(dp,0,0,dp,0,0);x.clearRect(0,0,S,S);
+  const u=NV.pr&&NV.pr.d<40?NV.pr.pt:lastFix,hd=navHeading(),h=toRad(hd||0),k=Math.cos(toRad(u.lat))*111320,K=110540,sc=S*.42/80,cx=S/2,cy=S*.66;
+  const P=q=>{const dx=(q.lon-u.lon)*k,dy=(q.lat-u.lat)*K;return[cx+(dx*Math.cos(h)-dy*Math.sin(h))*sc,cy-(dy*Math.cos(h)+dx*Math.sin(h))*sc]};
+  const acc=getComputedStyle(R).getPropertyValue('--acc').trim()||'#5ee7ff';
+  x.save();x.beginPath();x.arc(S/2,S/2,S/2-1,0,7);x.clip();x.lineCap='round';x.lineJoin='round';
+  const seg=(from,to,col,w,blur)=>{x.beginPath();let st=false;for(let i=0;i<rt.pts.length;i++){if(rt.cum[i]<from-30||rt.cum[i]>to+30)continue;const [a,b]=P(rt.pts[i]);st?x.lineTo(a,b):x.moveTo(a,b);st=true}
+    x.strokeStyle=col;x.lineWidth=w;x.shadowColor=col;x.shadowBlur=blur;x.stroke()};
+  seg(NV.s-120,NV.s,'rgba(255,255,255,.25)',3,0);seg(NV.s,NV.s+220,acc,4,6);
+  const m=rt.man[NV.ni];if(m){const [a,b]=P(rt.pts[Math.min(m.idx,rt.pts.length-1)]);x.shadowBlur=0;x.fillStyle='#fff';x.beginPath();x.arc(a,b,3.5,0,7);x.fill()}
+  x.shadowBlur=8;x.shadowColor='#fff';x.fillStyle='#fff';x.beginPath();x.moveTo(cx,cy-8);x.lineTo(cx+6,cy+6);x.lineTo(cx,cy+3);x.lineTo(cx-6,cy+6);x.closePath();x.fill();
+  x.restore();x.strokeStyle='rgba(255,255,255,.18)';x.lineWidth=1;x.beginPath();x.arc(S/2,S/2,S/2-1,0,7);x.stroke()}
+
+/* ricerca della destinazione (Photon, Nominatim di riserva), vicino a dove sei */
+async function geocode(q){const b=lastFix;let out=[];
+  try{const j=await(await fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&limit=8${b?`&lat=${b.lat}&lon=${b.lon}`:''}`)).json();
+    out=(j.features||[]).map(f=>{const pp=f.properties,[lon,lat]=f.geometry.coordinates,road=[pp.street,pp.housenumber].filter(Boolean).join(' ');
+      const place=pp.city||pp.town||pp.village||pp.county||'';return{n:pp.name||road||place,a:[pp.name?road:'',place,pp.state].filter(Boolean).join(', '),lat,lon}})}catch(_){}
+  if(!out.length){try{const j=await(await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=8&accept-language=it&q=${encodeURIComponent(q)}${b?`&viewbox=${b.lon-.4},${b.lat+.4},${b.lon+.4},${b.lat-.4}`:''}`)).json();
+    out=j.map(r=>({n:r.name||r.display_name.split(',')[0],a:r.display_name.split(',').slice(1,4).join(',').trim(),lat:+r.lat,lon:+r.lon}))}catch(_){}}
+  if(b)out.sort((x,y)=>hav(b,x)-hav(b,y));return out}
+function placeRow(it,i,act,extra){const d=lastFix?' · '+fmtD(hav(lastFix,it)):'';
+  return`<div class="item"><button class="t" style="text-align:left" data-nv="${act}" data-i="${i}"><b style="font-weight:600">${esc(it.n)}</b><br><span class="dim" style="font-size:.88em">${esc(it.a||'')}${d}</span></button>${extra||''}</div>`}
+function renderNavPanel(h,b){
+  const tg=(k,n)=>`<button class="b ${NAVP[k]?'on':''}" data-nv="tg" data-k="${k}">${n}</button>`;
+  const opts=`<div class="lbl">Opzioni</div><div class="row">${tg('voice','Voce negli AirPods')}${tg('vibe','Vibrazione alle svolte')}${tg('mini','Mini percorso')}</div>
+    <div class="row"><span class="dim">Frecce:</span>${[['t','In alto'],['c','Al centro'],['b','In basso']].map(([k,n])=>`<button class="b ${NAVP.pos===k?'on':''}" data-nv="pos" data-k="${k}">${n}</button>`).join('')}</div>`;
+  if(NV){h.textContent='Navigazione';const rt=NV.route;
+    b.innerHTML=`<div style="font-size:1.1em;font-weight:600">→ ${esc(NV.dest.n)}</div>
+      <div class="dim">${rt?`${fmtD(NV.remain||rt.total)} · ${Math.max(1,Math.round((NV.remain||rt.total)*rt.pace/60))} min · ${rt.src}`:'Calcolo…'}</div>
+      <div class="row"><button class="b pri" data-nv="stop">Ferma la navigazione</button><button class="b" data-nv="reroute">Ricalcola</button></div>
+      ${rt?`<div class="lbl">Indicazioni</div>${rt.man.slice(Math.max(1,NV.ni||1)).map(m=>`<div class="item"><span style="font-size:1.4em;width:1.4em;text-align:center;color:var(--acc)">${KGL[m.kind]||'·'}</span><div class="t">${esc(m.text)}</div><span class="dim">${fmtD(Math.max(0,m.pos-NV.s))}</span></div>`).join('')}`:''}
+      ${opts}`;return}
+  h.textContent='Navigatore a piedi';
+  b.innerHTML=`<div class="row"><input type="search" id="nvQ" placeholder="Dove vuoi andare?" enterkeyhint="search" style="flex:1"><button class="b pri" data-nv="search">Cerca</button></div>
+    <div id="nvRes"></div>
+    ${NAVP.favs.length?`<div class="lbl">Preferiti</div>${NAVP.favs.map((f,i)=>placeRow(f,i,'gofav',`<button class="x" data-nv="delfav" data-i="${i}" aria-label="Togli">✕</button>`)).join('')}`:''}
+    ${NAVP.recent.length?`<div class="lbl">Recenti</div>${NAVP.recent.map((f,i)=>placeRow(f,i,'gorec',`<button class="x" data-nv="favrec" data-i="${i}" aria-label="Aggiungi ai preferiti">☆</button>`)).join('')}`:''}
+    ${opts}
+    <p class="faint" style="font-size:.85em">Percorsi a piedi da OpenStreetMap. Tieni GlassDesk aperta e lo schermo acceso: con il lucchetto puoi mettere l'iPhone in tasca. La freccia segue la direzione in cui cammini.</p>`;
+  const q=$('#nvQ',b);q.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();doSearch()}});
+  if(!lastFix&&navigator.geolocation)navigator.geolocation.getCurrentPosition(onFix,()=>{},{enableHighAccuracy:true,maximumAge:60000,timeout:15000})}
+async function doSearch(){const q=($('#nvQ')||{}).value||'';if(!q.trim())return;const r=$('#nvRes');r.innerHTML='<p class="dim">Cerco…</p>';
+  nvResults=await geocode(q.trim());if(panelKind!=='nav')return;
+  r.innerHTML=nvResults.length?nvResults.map((it,i)=>placeRow(it,i,'go',`<button class="x" data-nv="fav" data-i="${i}" aria-label="Aggiungi ai preferiti">☆</button>`)).join(''):'<p class="dim">Nessun risultato. Prova con via e città.</p>'}
+$('#panel').addEventListener('click',e=>{const t=e.target.closest('[data-nv]');if(!t)return;const a=t.dataset.nv,i=+t.dataset.i;
+  if(a==='search')return doSearch();
+  if(a==='go')return startNav(nvResults[i]);
+  if(a==='gofav')return startNav(NAVP.favs[i]);
+  if(a==='gorec')return startNav(NAVP.recent[i]);
+  if(a==='fav'||a==='favrec'){const it=(a==='fav'?nvResults:NAVP.recent)[i];if(it&&!NAVP.favs.some(f=>hav(f,it)<20)){NAVP.favs.push(it);saveNavP();toast('Aggiunto ai preferiti')}t.textContent='★';if(a==='favrec')renderPanel();return}
+  if(a==='delfav'){NAVP.favs.splice(i,1);saveNavP();renderPanel();return}
+  if(a==='tg'){NAVP[t.dataset.k]=!NAVP[t.dataset.k];saveNavP();if(t.dataset.k==='voice'&&NAVP.voice)say('Voce attiva');renderPanel();drawNav();return}
+  if(a==='pos'){NAVP.pos=t.dataset.k;saveNavP();renderPanel();drawNav();return}
+  if(a==='stop'){stopNav();closePanel();toast('Navigazione fermata');return}
+  if(a==='reroute'){say('Ricalcolo');loadRoute(false);closePanel();return}});
+$('#bNav').addEventListener('click',e=>{e.stopPropagation();if(!editing)openPanel('nav')});
+$('#nav').addEventListener('click',e=>{e.stopPropagation();if(!editing)openPanel('nav')});
+/* se iOS ricarica GlassDesk durante il tragitto, la navigazione riprende da sola */
+{const na=store.get('navActive',null);if(na&&na.dest&&Date.now()-na.t<3*3600e3)startNav(na.dest,true)}
 
 /* ---------- blocco del touch: tieni premuto il lucchetto 1 secondo per sbloccare ---------- */
 let lockHold=null;
